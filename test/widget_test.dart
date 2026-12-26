@@ -7,6 +7,7 @@ import 'package:my_wardrobe/screens/add_edit_clothing_screen.dart';
 import 'package:my_wardrobe/screens/clothing_detail_screen.dart';
 import 'package:my_wardrobe/screens/favorites_screen.dart';
 import 'package:my_wardrobe/state/wardrobe_state.dart';
+import 'package:my_wardrobe/utils/color_detector.dart';
 import 'package:my_wardrobe/utils/fengshui_helper.dart';
 import 'package:my_wardrobe/widgets/clothing_image_view.dart';
 
@@ -143,5 +144,14 @@ void main() {
     await tester.pump();
 
     expect(find.byIcon(Icons.checkroom), findsOneWidget);
+  });
+
+  test('ColorDetector maps colors accurately and handles empty bytes safely', () async {
+    expect(ColorDetector.mapColor(const Color(0xFFA66C52)).colorName, 'Terracotta');
+    expect(ColorDetector.mapColor(const Color(0xFFF3EDE1)).colorName, 'Cream');
+    expect(ColorDetector.mapColor(const Color(0xFF28374D)).colorName, 'Navy');
+    expect(ColorDetector.mapColor(const Color(0xFF1F1D1C)).colorName, 'Black');
+    expect(ColorDetector.mapColor(const Color(0xFF9A9B83)).colorName, 'Sage');
+    expect(await ColorDetector.detectFromBytes(Uint8List(0)), isNull);
   });
 }

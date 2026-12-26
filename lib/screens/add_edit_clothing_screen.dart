@@ -6,6 +6,7 @@ import '../data/seed_data.dart';
 import '../models/clothing_item.dart';
 import '../state/wardrobe_state.dart';
 import '../theme/app_theme.dart';
+import '../utils/color_detector.dart';
 import '../widgets/clothing_image_view.dart';
 
 class AddEditClothingScreen extends StatefulWidget {
@@ -34,6 +35,10 @@ class _AddEditClothingScreenState extends State<AddEditClothingScreen> {
   Uint8List? _localImageBytes;
   String _imageUrl = '';
   bool _isPickingImage = false;
+
+  bool _isDetectingColor = false;
+  DetectedClothingColor? _autoDetectedColor;
+  bool _colorManuallyOverridden = false;
 
   bool get _isEditing => widget.existingItem != null;
   bool get _hasSelectedPhoto =>
@@ -74,6 +79,29 @@ class _AddEditClothingScreenState extends State<AddEditClothingScreen> {
     );
   }
 
+  Future<void> _analyzePickedColor(Uint8List bytes) async {
+    setState(() {
+      _isDetectingColor = true;
+      _colorManuallyOverridden = false;
+    });
+    try {
+      final result = await ColorDetector.detectFromBytes(bytes);
+      if (!mounted) return;
+      if (result != null) {
+        setState(() {
+          _autoDetectedColor = result;
+          _color = result.paletteMatch;
+        });
+      }
+    } catch (_) {
+      // Silently keep the currently selected default color on failure.
+    } finally {
+      if (mounted) {
+        setState(() => _isDetectingColor = false);
+      }
+    }
+  }
+
   Future<void> _pickImage(ImageSource source) async {
     setState(() => _isPickingImage = true);
     try {
@@ -87,22 +115,23 @@ class _AddEditClothingScreenState extends State<AddEditClothingScreen> {
         return;
       }
 
-      if (kIsWeb) {
-        final bytes = await picked.readAsBytes();
-        if (!mounted) return;
-        setState(() {
+      // Read bytes once so color detection works identically on Web & Mobile.
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+
+      setState(() {
+        if (kIsWeb) {
           _localImageBytes = bytes;
           _localImagePath = null;
-          _imageUrl = '';
-        });
-      } else {
-        if (!mounted) return;
-        setState(() {
+        } else {
           _localImagePath = picked.path;
           _localImageBytes = null;
-          _imageUrl = '';
-        });
-      }
+        }
+        _imageUrl = '';
+      });
+
+      // Automatically extract dominant garment color from center region.
+      await _analyzePickedColor(bytes);
     } on PlatformException catch (e) {
       final denied = e.code.toLowerCase().contains('denied') ||
           e.code.toLowerCase().contains('permission');
@@ -125,6 +154,8 @@ class _AddEditClothingScreenState extends State<AddEditClothingScreen> {
       _localImagePath = null;
       _localImageBytes = null;
       _imageUrl = '';
+      _autoDetectedColor = null;
+      _colorManuallyOverridden = false;
     });
     _showMessage('Photo removed.');
   }
@@ -165,7 +196,7 @@ class _AddEditClothingScreenState extends State<AddEditClothingScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Choose a clear photo on a neutral background for best results.',
+                  'Choose a clear photo on a neutral background for best color detection.',
                   style: textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 16),
@@ -219,15 +250,22 @@ class _AddEditClothingScreenState extends State<AddEditClothingScreen> {
       return;
     }
 
+    // Use auto-detected exact color & name unless the user manually picked a dot.
+    final useDetected = _autoDetectedColor != null && !_colorManuallyOverridden;
+    final savedColorName =
+        useDetected ? _autoDetectedColor!.colorName : _color.key;
+    final savedColor =
+        useDetected ? _autoDetectedColor!.exactColor : _color.value;
+
     final item = ClothingItem(
       id: widget.existingItem?.id ?? 'c${DateTime.now().millisecondsSinceEpoch}',
       name: name,
       category: _category,
-      colorName: _color.key,
-      color: _color.value,
+      colorName: savedColorName,
+      color: savedColor,
       size: _size,
       description: _descCtrl.text.trim().isEmpty
-          ? 'Minimalist wardrobe piece in ${_color.key.toLowerCase()}.'
+          ? 'Minimalist wardrobe piece in ${savedColorName.toLowerCase()}.'
           : _descCtrl.text.trim(),
       imageUrl: _imageUrl,
       localImagePath: _localImagePath,
@@ -246,6 +284,10 @@ class _AddEditClothingScreenState extends State<AddEditClothingScreen> {
     final scheme = Theme.of(context).colorScheme;
     final ext = WardrobeThemeExt.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final showDetectedBadge =
+        _autoDetectedColor != null && !_colorManuallyOverridden;
+    final activeColorLabel =
+        showDetectedBadge ? _autoDetectedColor!.colorName : _color.key;
 
     return Scaffold(
       appBar: AppBar(
@@ -427,7 +469,7 @@ class _AddEditClothingScreenState extends State<AddEditClothingScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text('Color', style: textTheme.labelMedium),
-                        Text(_color.key, style: textTheme.labelSmall),
+                        Text(activeColorLabel, style: textTheme.labelSmall),
                       ],
                     ),
                     const SizedBox(height: 8),
@@ -445,7 +487,10 @@ class _AddEditClothingScreenState extends State<AddEditClothingScreen> {
                         children: SeedData.paletteOptions.map((entry) {
                           final selected = entry.key == _color.key;
                           return GestureDetector(
-                            onTap: () => setState(() => _color = entry),
+                            onTap: () => setState(() {
+                              _color = entry;
+                              _colorManuallyOverridden = true;
+                            }),
                             child: Container(
                               width: 30,
                               height: 30,
@@ -464,6 +509,78 @@ class _AddEditClothingScreenState extends State<AddEditClothingScreen> {
                         }).toList(),
                       ),
                     ),
+
+                    // Minimalist Auto-Detected Color Status Pill
+                    if (_isDetectingColor || showDetectedBadge) ...[
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: ext.surfaceAlt,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: scheme.primary.withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: _isDetectingColor
+                              ? Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SizedBox(
+                                      width: 12,
+                                      height: 12,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 1.8,
+                                        color: scheme.primary,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'Detecting color...',
+                                      style: textTheme.labelSmall?.copyWith(
+                                        color: scheme.onSurface,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 12,
+                                      height: 12,
+                                      decoration: BoxDecoration(
+                                        color: _autoDetectedColor!.exactColor,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: scheme.onSurface.withValues(alpha: 0.25),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Icon(
+                                      Icons.auto_awesome_outlined,
+                                      size: 13,
+                                      color: scheme.primary,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'Auto-detected: ${_autoDetectedColor!.colorName}',
+                                      style: textTheme.labelSmall?.copyWith(
+                                        color: scheme.onSurface,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 16),
 
                     Text('Size', style: textTheme.labelMedium),
