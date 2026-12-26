@@ -25,100 +25,103 @@ class _OutfitPlannerScreenState extends State<OutfitPlannerScreen> {
   }
 
   void _openSlotPicker(ClothingCategory category) {
-    final fengShui = widget.state.todayFengShui;
-    final candidates = widget.state.items
-        .where((i) => i.category == category)
-        .toList()
-      ..sort((a, b) {
-        if (!widget.state.matchFengShuiInPlanner) return 0;
-        final am = fengShui.itemMatches(a) ? 0 : 1;
-        final bm = fengShui.itemMatches(b) ? 0 : 1;
-        return am.compareTo(bm);
-      });
-
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) {
-        final textTheme = Theme.of(ctx).textTheme;
-        final scheme = Theme.of(ctx).colorScheme;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('Select ${category.label}', style: textTheme.titleLarge),
-                    IconButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                if (candidates.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 28),
-                    child: Center(
-                      child: Text(
-                        'No items in ${category.label} yet.',
-                        style: textTheme.bodyMedium,
+      builder: (ctx) => ListenableBuilder(
+        listenable: widget.state,
+        builder: (ctx, _) {
+          final fengShui = widget.state.todayFengShui;
+          final candidates = widget.state.items
+              .where((i) => i.category == category)
+              .toList()
+            ..sort((a, b) {
+              if (!widget.state.matchFengShuiInPlanner) return 0;
+              final am = fengShui.itemMatches(a) ? 0 : 1;
+              final bm = fengShui.itemMatches(b) ? 0 : 1;
+              return am.compareTo(bm);
+            });
+          final textTheme = Theme.of(ctx).textTheme;
+          final scheme = Theme.of(ctx).colorScheme;
+
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Select ${category.label}', style: textTheme.titleLarge),
+                      IconButton(
+                        onPressed: () => Navigator.of(ctx).pop(),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  if (candidates.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 28),
+                      child: Center(
+                        child: Text(
+                          'No items in ${category.label} yet.',
+                          style: textTheme.bodyMedium,
+                        ),
+                      ),
+                    )
+                  else
+                    Flexible(
+                      child: GridView.builder(
+                        shrinkWrap: true,
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 0.9,
+                        ),
+                        itemCount: candidates.length,
+                        itemBuilder: (_, idx) {
+                          final item = candidates[idx];
+                          final matches = widget.state.matchFengShuiInPlanner &&
+                              fengShui.itemMatches(item);
+                          return ClothingGridCard(
+                            item: item,
+                            badgeLabel: matches ? 'Best Match' : null,
+                            onTap: () {
+                              widget.state.setDraftSlot(category, item.id);
+                              Navigator.of(ctx).pop();
+                            },
+                            onToggleFavorite: () =>
+                                widget.state.toggleFavorite(item.id),
+                          );
+                        },
                       ),
                     ),
-                  )
-                else
-                  Flexible(
-                    child: GridView.builder(
-                      shrinkWrap: true,
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
-                        childAspectRatio: 0.9,
-                      ),
-                      itemCount: candidates.length,
-                      itemBuilder: (_, idx) {
-                        final item = candidates[idx];
-                        final matches = widget.state.matchFengShuiInPlanner &&
-                            fengShui.itemMatches(item);
-                        return ClothingGridCard(
-                          item: item,
-                          badgeLabel: matches ? 'Best Match' : null,
-                          onTap: () {
-                            widget.state.setDraftSlot(category, item.id);
-                            Navigator.of(ctx).pop();
-                          },
-                          onToggleFavorite: () =>
-                              widget.state.toggleFavorite(item.id),
-                        );
+                  const SizedBox(height: 8),
+                  if (widget.state.draftSlots[category] != null)
+                    TextButton.icon(
+                      onPressed: () {
+                        widget.state.setDraftSlot(category, null);
+                        Navigator.of(ctx).pop();
                       },
+                      icon: Icon(Icons.remove_circle_outline, color: scheme.secondary),
+                      label: Text(
+                        'Clear ${category.label} slot',
+                        style: textTheme.labelMedium?.copyWith(color: scheme.secondary),
+                      ),
                     ),
-                  ),
-                const SizedBox(height: 8),
-                if (widget.state.draftSlots[category] != null)
-                  TextButton.icon(
-                    onPressed: () {
-                      widget.state.setDraftSlot(category, null);
-                      Navigator.of(ctx).pop();
-                    },
-                    icon: Icon(Icons.remove_circle_outline, color: scheme.secondary),
-                    label: Text(
-                      'Clear ${category.label} slot',
-                      style: textTheme.labelMedium?.copyWith(color: scheme.secondary),
-                    ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -129,85 +132,109 @@ class _OutfitPlannerScreenState extends State<OutfitPlannerScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) {
-        final textTheme = Theme.of(ctx).textTheme;
-        final ext = WardrobeThemeExt.of(ctx);
-        final scheme = Theme.of(ctx).colorScheme;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Saved Outfits (${widget.state.outfits.length})',
-                  style: textTheme.titleLarge,
-                ),
-                const SizedBox(height: 12),
-                Flexible(
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: widget.state.outfits.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (_, idx) {
-                      final o = widget.state.outfits[idx];
-                      return Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: editorialCardDecoration(ctx, radius: 14),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(o.name, style: textTheme.titleSmall),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '${o.occasion} · ${o.filledSlotCount} pieces${o.matchedFengShui ? ' · Feng Shui' : ''}',
-                                    style: textTheme.labelSmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: ext.surfaceAlt,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Text(
-                                o.occasion,
-                                style: textTheme.labelSmall?.copyWith(
-                                  color: scheme.onSurface,
-                                ),
-                              ),
-                            ),
-                            IconButton(
-                              onPressed: () {
-                                widget.state.deleteOutfit(o.id);
-                                Navigator.of(ctx).pop();
-                              },
-                              icon: Icon(
-                                Icons.delete_outline_rounded,
-                                size: 18,
-                                color: scheme.secondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
+      builder: (ctx) => ListenableBuilder(
+        listenable: widget.state,
+        builder: (ctx, _) {
+          final textTheme = Theme.of(ctx).textTheme;
+          final ext = WardrobeThemeExt.of(ctx);
+          final scheme = Theme.of(ctx).colorScheme;
+          final outfits = widget.state.outfits;
+
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Saved Outfits (${outfits.length})', style: textTheme.titleLarge),
+                      IconButton(
+                        onPressed: () => Navigator.of(ctx).pop(),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  if (outfits.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 28),
+                      child: Center(
+                        child: Text(
+                          'No saved outfits yet. Build and save one below.',
+                          style: textTheme.bodyMedium,
+                        ),
+                      ),
+                    )
+                  else
+                    Flexible(
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: outfits.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        itemBuilder: (_, idx) {
+                          final o = outfits[idx];
+                          return Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: editorialCardDecoration(ctx, radius: 14),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(o.name, style: textTheme.titleSmall),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${o.occasion} · ${o.filledSlotCount} pieces${o.matchedFengShui ? ' · Feng Shui' : ''}',
+                                        style: textTheme.labelSmall,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: ext.surfaceAlt,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    o.occasion,
+                                    style: textTheme.labelSmall?.copyWith(
+                                      color: scheme.onSurface,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  onPressed: () {
+                                    widget.state.deleteOutfit(o.id);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text('Deleted "${o.name}".')),
+                                    );
+                                  },
+                                  icon: Icon(
+                                    Icons.delete_outline_rounded,
+                                    size: 18,
+                                    color: scheme.secondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -237,7 +264,15 @@ class _OutfitPlannerScreenState extends State<OutfitPlannerScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Outfit Planner', style: textTheme.headlineSmall),
+                  Expanded(
+                    child: Text(
+                      'Outfit Planner',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.headlineSmall,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   InkWell(
                     onTap: _openSavedOutfits,
                     borderRadius: BorderRadius.circular(999),
@@ -308,6 +343,8 @@ class _OutfitPlannerScreenState extends State<OutfitPlannerScreen> {
                             Expanded(
                               child: Text(
                                 "Match Today's Feng Shui",
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: textTheme.labelMedium,
                               ),
                             ),
@@ -316,8 +353,8 @@ class _OutfitPlannerScreenState extends State<OutfitPlannerScreen> {
                                     (sw) => Padding(
                                       padding: const EdgeInsets.only(right: 4),
                                       child: Container(
-                                        width: 14,
-                                        height: 14,
+                                        width: 13,
+                                        height: 13,
                                         decoration: BoxDecoration(
                                           color: sw.color,
                                           shape: BoxShape.circle,
@@ -539,13 +576,24 @@ class _OutfitPlannerScreenState extends State<OutfitPlannerScreen> {
 
                     ElevatedButton(
                       onPressed: () {
+                        if (selectedItems.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Select at least one clothing item first.'),
+                            ),
+                          );
+                          return;
+                        }
                         widget.state.saveDraftOutfit(
                           name: _nameCtrl.text,
                           occasion: _occasion,
                         );
+                        final displayName = _nameCtrl.text.trim().isEmpty
+                            ? 'Untitled Outfit'
+                            : _nameCtrl.text.trim();
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('Saved "${_nameCtrl.text.trim()}" to outfits.'),
+                            content: Text('Saved "$displayName" to outfits.'),
                           ),
                         );
                       },

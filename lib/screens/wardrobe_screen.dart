@@ -16,8 +16,15 @@ class WardrobeScreen extends StatefulWidget {
 }
 
 class _WardrobeScreenState extends State<WardrobeScreen> {
+  final TextEditingController _searchCtrl = TextEditingController();
   ClothingCategory? _selectedCategory; // null = All
   String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -82,21 +89,40 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                         backgroundColor: scheme.surface,
                         side: ext.isDark ? BorderSide(color: ext.border) : null,
                       ),
-                      icon: Icon(Icons.favorite_border_rounded, color: scheme.primary, size: 20),
+                      icon: Icon(
+                        Icons.favorite_border_rounded,
+                        color: scheme.primary,
+                        size: 20,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
 
-            // Search bar
+            // Search bar with clear button
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppColors.screenPadding),
               child: TextField(
+                controller: _searchCtrl,
                 onChanged: (v) => setState(() => _searchQuery = v),
                 decoration: InputDecoration(
                   hintText: 'Search clothes...',
                   prefixIcon: Icon(Icons.search_rounded, color: scheme.secondary, size: 20),
+                  suffixIcon: _searchQuery.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Clear search',
+                          onPressed: () {
+                            _searchCtrl.clear();
+                            setState(() => _searchQuery = '');
+                          },
+                          icon: Icon(
+                            Icons.close_rounded,
+                            color: scheme.secondary,
+                            size: 18,
+                          ),
+                        ),
                 ),
               ),
             ),

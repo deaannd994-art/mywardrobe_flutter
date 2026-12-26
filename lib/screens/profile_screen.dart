@@ -11,41 +11,9 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.state});
 
   void _openEditProfile(BuildContext context) {
-    final nameCtrl = TextEditingController(text: state.userName);
-    final emailCtrl = TextEditingController(text: state.userEmail);
     showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Edit Profile'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameCtrl,
-              decoration: const InputDecoration(labelText: 'Full Name'),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: emailCtrl,
-              decoration: const InputDecoration(labelText: 'Email Address'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              state.updateProfile(name: nameCtrl.text, email: emailCtrl.text);
-              Navigator.of(ctx).pop();
-            },
-            style: ElevatedButton.styleFrom(minimumSize: const Size(88, 44)),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
+      builder: (_) => _EditProfileDialog(state: state),
     );
   }
 
@@ -155,7 +123,10 @@ class ProfileScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: scheme.surface,
-                    border: Border.all(color: ext.isDark ? ext.border : ext.surfaceAlt, width: 2),
+                    border: Border.all(
+                      color: ext.isDark ? ext.border : ext.surfaceAlt,
+                      width: 2,
+                    ),
                   ),
                   child: const EditorialClothingImage(
                     imageUrl: SeedData.userAvatarUrl,
@@ -287,6 +258,74 @@ class ProfileScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _EditProfileDialog extends StatefulWidget {
+  final WardrobeState state;
+  const _EditProfileDialog({required this.state});
+
+  @override
+  State<_EditProfileDialog> createState() => _EditProfileDialogState();
+}
+
+class _EditProfileDialogState extends State<_EditProfileDialog> {
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _emailCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameCtrl = TextEditingController(text: widget.state.userName);
+    _emailCtrl = TextEditingController(text: widget.state.userEmail);
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _emailCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Edit Profile'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _nameCtrl,
+              decoration: const InputDecoration(labelText: 'Full Name'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _emailCtrl,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(labelText: 'Email Address'),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            widget.state.updateProfile(
+              name: _nameCtrl.text,
+              email: _emailCtrl.text,
+            );
+            Navigator.of(context).pop();
+          },
+          style: ElevatedButton.styleFrom(minimumSize: const Size(88, 44)),
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }
