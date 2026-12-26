@@ -3,158 +3,319 @@
 # MyWardrobe
 ### Digital Clothing Catalog & Outfit Planner
 
-*Lemari digital minimalis dengan rekomendasi warna harian **Daily Feng Shui** serta dukungan penuh **Light Mode** & **Warm Editorial Dark Mode**.*
+*Aplikasi katalog pakaian pribadi dan perencana padu padan (*outfit*) berbasis Android dengan estetika **Modern Minimalist Fashion**, dukungan **Dual-Theme (Light & Warm Editorial Dark Mode)**, serta fitur **Daily Feng Shui Outfit Recommendation**.*
 
-![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white)
-![Dart](https://img.shields.io/badge/Dart-3.7+-0175C2?style=for-the-badge&logo=dart&logoColor=white)
-![Material 3](https://img.shields.io/badge/Material_3-Adaptive_UI-A66C52?style=for-the-badge)
-![Font](https://img.shields.io/badge/Google_Fonts-Poppins-49382F?style=for-the-badge)
+![Flutter](https://img.shields.io/badge/Flutter-Material_3-02569B?style=for-the-badge&logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-^3.7.0-0175C2?style=for-the-badge&logo=dart&logoColor=white)
+![Google Fonts](https://img.shields.io/badge/google__fonts-^6.2.1_(Poppins)-49382F?style=for-the-badge)
+![Version](https://img.shields.io/badge/Versi-1.0.0+1-A66C52?style=for-the-badge)
+![Analyze](https://img.shields.io/badge/flutter_analyze-0_issues-2E7D32?style=for-the-badge)
+![Tests](https://img.shields.io/badge/flutter_test-5%2F5_passed-2E7D32?style=for-the-badge)
 
 </div>
 
 ---
 
-## Deskripsi Singkat Proyek
+## 1. Judul & Ringkasan Proyek
 
-Banyak orang memiliki banyak pakaian di lemari, tetapi tetap kesulitan menentukan padu padan (*outfit*) harian secara cepat dan rapi. **MyWardrobe** hadir sebagai aplikasi **katalog pakaian pribadi dan perencana outfit** berbasis Android (bukan *e-commerce*) yang mengutamakan ketenangan visual, keteraturan koleksi, dan kemudahan *styling* setiap hari.
+**MyWardrobe – Digital Clothing Catalog & Outfit Planner** adalah aplikasi mobile Android berbasis **Flutter (Material 3)** yang dirancang khusus sebagai *lemari digital pribadi* — bukan *e-commerce* — untuk membantu pengguna merapikan koleksi pakaian, menandai item favorit, merencanakan *outfit* harian, dan mendapatkan inspirasi warna yang harmonis melalui fitur **Daily Feng Shui Outfit Recommendation**.
 
-Nilai unik utama dari aplikasi ini meliputi:
-1. **Organisasi Lemari Digital yang Terstruktur** — kelola seluruh pakaian berdasarkan kategori, warna, ukuran, dan status favorit secara interaktif.
-2. **Daily Feng Shui Outfit Recommendation** — rekomendasi elemen dan palet warna harian (*Wood, Fire, Earth, Metal, Water*) secara otomatis untuk membantu menyelaraskan padu padan pakaian.
-3. **Dual-Theme Editorial (Light & Dark Mode)** — tampilan *Modern Minimalist Fashion* bernuansa hangat di kedua mode tema dengan standar kontras keterbacaan tinggi.
-
----
-
-## Fitur Utama
-
-| Modul / Layar | Deskripsi Fitur |
-| :--- | :--- |
-| **Autentikasi (`Login` & `Register`)** | Form login dan registrasi minimalis dengan ikon *leading*, toggle visibilitas kata sandi, dan tombol pengubah tema (*Light/Dark*) di kanan atas layar Login. |
-| **Dashboard (`Home`)** | Sapaan personal, ringkasan statistik (*Total Clothes, Categories, Saved Outfits*), kartu **Today's Feng Shui Vibe**, tombol aksi cepat (*Add Item* & *Plan Outfit*), dan carousel *Recently Added*. |
-| **Daily Feng Shui Guide (`Today's Energy`)** | Pemetaan hari ke elemen Feng Shui, 4 palet warna rekomendasi, 2 warna yang sebaiknya diminimalkan, pratinjau pakaian yang cocok dari lemari pengguna (*Best Match*), dan pintasan ke Outfit Planner. |
-| **Katalog Pakaian (`Wardrobe`)** | Pencarian *real-time* (dilengkapi tombol hapus teks), chip filter kategori (*All, Tops, Bottoms, Outerwear, Shoes, Accessories*), grid 2 kolom dengan toggle favorit, serta tombol FAB `+`. |
-| **CRUD Pakaian (`Add/Edit` & `Detail`)** | Tambah, lihat detail, edit, dan hapus pakaian (dilengkapi dialog konfirmasi hapus), pemilih kategori, palet warna, ukuran (`XS`–`XL`), deskripsi, dan *fallback* gambar aman saat luring. |
-| **Favorit (`Favorites`)** | Grid 2 kolom yang secara otomatis menyinkronkan seluruh pakaian bertanda favorit beserta *empty state* yang informatif. |
-| **Perencana Outfit (`Outfit Planner`)** | Kanvas modular 5 slot (*Top, Bottom, Outerwear, Shoes, Accessories*), toggle **`Match Today's Feng Shui`**, indikator *Color Harmony*, nama & tag acara (*Campus, Casual, Work, Formal*), serta daftar *Saved Outfits*. |
-| **Profil & Tema (`Profile`)** | Edit profil pengguna, preferensi elemen Feng Shui (*Auto* atau elemen personal), switch **Appearance (Light / Dark Mode)**, info aplikasi/pengembang, dan tombol *Log Out*. |
+### Ringkasan Teknis Singkat
+- **Platform:** Android (Flutter Material 3, dioptimalkan untuk viewport `390 × 844 px`).
+- **Gaya Desain:** *Modern Minimalist Fashion* — bersih, lapang, hangat, dan berfokus pada kurasi personal.
+- **Tipografi:** `Poppins` melalui paket `google_fonts: ^6.2.1`.
+- **Dual-Theme:** Perpindahan *real-time* antara **Light Mode** (*Soft Cream & Terracotta*) dan **Dark Mode** (*Deep Espresso & Warm Terracotta*).
+- **State Management & Persistensi:** Menggunakan `ChangeNotifier` (`WardrobeState`) dan `ListenableBuilder` sebagai *Single Source of Truth* **in-memory** yang diinisialisasi otomatis dari `SeedData` (belum menggunakan penyimpanan lokal permanen seperti `SharedPreferences` atau database backend).
 
 ---
 
-## Identitas Visual & Dual-Theme Palette
+## 2. Daftar Isi
 
-Aplikasi menggunakan tipografi **Poppins** (`google_fonts`) dengan sistem *spacing* **8pt**, padding layar horizontal **20px**, sudut membulat (`16–20px` untuk kartu, `12px` untuk input/tombol, `999px` untuk *chip*), dan elevasi lembut (`0px 4px 16px rgba(73,56,47,0.06)` pada Light Mode / border *hairline* `1px #3D322B` pada Dark Mode).
-
-| Token Peran | Light Mode | Dark Mode *(Warm Editorial)* |
-| :--- | :---: | :---: |
-| **Background / Canvas** | `Soft Cream` `#F7F3EB` | `Deep Espresso` `#1C1714` |
-| **Primary Surface / Card** | `Pure White` `#FFFFFF` | `Warm Charcoal` `#27201C` |
-| **Secondary Surface / Chip** | `Warm Beige` `#E8DDCD` | `Soft Cocoa` `#332A24` |
-| **Primary Accent / CTA** | `Terracotta` `#A66C52` | `Warm Terracotta` `#C88266` |
-| **Secondary Accent / Border** | `Muted Brown` `#B99B7B` | `Muted Sand` `#A88E75` |
-| **Primary Text / Heading** | `Dark Brown` `#49382F` | `Soft Cream` `#F5EFE6` |
-| **Hairline / Soft Border** | `#EDE4D6` | `#3D322B` |
+1. [Judul & Ringkasan Proyek](#1-judul--ringkasan-proyek)
+2. [Daftar Isi](#2-daftar-isi)
+3. [Fitur Utama](#3-fitur-utama)
+4. [Akun Awal, Data Awal & Kebijakan Data](#4-akun-awal-data-awal--kebijakan-data)
+5. [Pola Pikir & Perancangan Arsitektur](#5-pola-pikir--perancangan-arsitektur)
+   - [State Management & Single Source of Truth](#51-state-management--single-source-of-truth)
+   - [Logika Daily Feng Shui Outfit Recommendation](#52-logika-daily-feng-shui-outfit-recommendation)
+   - [Strategi Pencegahan Overflow & Responsivitas (390 × 844 px)](#53-strategi-pencegahan-overflow--responsivitas-390--844-px)
+   - [Diagram Alur Utama Aplikasi](#54-diagram-alur-utama-aplikasi)
+6. [Desain & Sistem Visual](#6-desain--sistem-visual)
+7. [Struktur Proyek](#7-struktur-proyek)
+8. [Menjalankan, Pengujian & Troubleshooting](#8-menjalankan-pengujian--troubleshooting)
+9. [Identitas Pengembang](#9-identitas-pengembang)
+10. [Panduan Commit & Push](#10-panduan-commit--push)
 
 ---
 
-## Arsitektur & Struktur Folder
+## 3. Fitur Utama
 
-Seluruh kode sumber aplikasi tertata rapi di dalam folder `lib/` menggunakan arsitektur ringan berbasis `ChangeNotifier` dan `ListenableBuilder` tanpa ketergantungan state management yang berat.
+| Modul / Layar | File Implementasi | Ringkasan Fitur |
+| :--- | :--- | :--- |
+| **Autentikasi (`Login` & `Register`)** | `login_screen.dart`, `register_screen.dart` | Wordmark `MyWardrobe`, foto editorial rak pakaian bernuansa netral, input email/kata sandi dengan toggle visibilitas (`obscureText`), tombol **Forgot Password?** dengan umpan balik `SnackBar`, toggle tema **Light/Dark** di pojok kanan atas Login, navigasi `Login ↔ Register`, dan alur **Log Out** dari Profile kembali ke Login. |
+| **Dashboard (`Home`)** | `dashboard_screen.dart` | Sapaan waktu dinamis (*Good Morning / Afternoon / Evening*), avatar pengguna (pintasan ke tab Profile), 3 kartu statistik (*Total Clothes*, *Categories*, *Saved Outfits*), tombol aksi cepat (*Add Item* & *Plan Outfit*), **Today's Feng Shui Vibe Card**, serta carousel horizontal *Recently Added* (5 item terbaru). |
+| **Daily Feng Shui Guide (`Today's Energy`)** | `fengshui_guide_screen.dart` | Menampilkan tanggal & elemen hari aktif dengan emblem geometris minimalis, *insight* gaya singkat, **4 swatch warna rekomendasi**, **2 warna yang sebaiknya diminimalkan**, grid *Matched from Your Wardrobe* berlabel **Best Match** (maks. 4 item), serta tombol CTA **Build Outfit with These Colors**. |
+| **Katalog Pakaian (`Wardrobe`)** | `wardrobe_screen.dart` | Grid 2 kolom (`childAspectRatio: 0.84`), kolom pencarian *real-time* (pencarian berdasarkan nama, warna, atau kategori) dengan tombol hapus teks (`×`), chip filter kategori (*All, Tops, Bottoms, Outerwear, Shoes, Accessories*), ikon favorit di pojok kanan atas kartu, tombol pintasan ke *Favorites*, dan Floating Action Button (`+`). |
+| **CRUD Pakaian (`Add/Edit` & `Detail`)** | `add_edit_clothing_screen.dart`, `clothing_detail_screen.dart` | Tambah, lihat detail (*hero image* 44% tinggi layar dengan tombol *floating* Back & Favorite), ubah, dan hapus pakaian dengan **dialog konfirmasi hapus** (`AlertDialog`). Mendukung input nama, pemilihan kategori (`ChoiceChip`), 8 dot palet warna, ukuran (`XS`–`XL`), dan deskripsi multi-baris. |
+| **Favorit (`Favorites`)** | `favorites_screen.dart` | Menampilkan seluruh pakaian dengan `isFavorite == true` dalam grid 2 kolom. Tersinkronisasi langsung melalui `ListenableBuilder` saat favorit dilepas maupun ditambahkan, lengkap dengan tampilan *empty state* jika tidak ada favorit tersimpan. |
+| **Outfit Planner** | `outfit_planner_screen.dart` | Toggle **`Match Today's Feng Shui`** (memprioritaskan urutan item cocok di *slot picker* & menampilkan indikator **Color Harmony**), 5 slot kategori modular (*Tops, Bottoms, Outerwear, Shoes, Accessories*), modal bottom sheet pemilih item, input nama outfit, chip acara (*Campus, Casual, Work, Formal*), validasi minimal 1 slot terisi sebelum menyimpan, dan modal **Saved Outfits** (lengkap dengan aksi hapus). |
+| **Profil & Preferensi (`Profile`)** | `profile_screen.dart` | Avatar & identitas pengguna, dialog **Edit Profile** (memperbarui nama & email secara global), modal **Feng Shui Preferences** (mode *Auto (Daily)* atau pilih elemen tetap: *Wood, Fire, Earth, Metal, Water*), switch **Appearance (Light / Dark Mode)**, info aplikasi (`showAboutDialog`), serta tombol **Log Out**. |
+
+---
+
+## 4. Akun Awal, Data Awal & Kebijakan Data
+
+Seluruh data awal didefinisikan secara terpusat di **`lib/data/seed_data.dart`** (`SeedData`) dan dimuat ke **`lib/state/wardrobe_state.dart`** (`WardrobeState`) saat aplikasi pertama kali dijalankan.
+
+### 4.1 Profil Default & Konstanta Form
+
+| Atribut / Konstanta | Sumber Kode | Nilai Awal |
+| :--- | :--- | :--- |
+| `_userName` | `WardrobeState` | `'Dea Ananda'` |
+| `_userEmail` | `WardrobeState` | `'deaannd994@gmail.com'` |
+| `_themeMode` | `WardrobeState` | `ThemeMode.light` |
+| `_matchFengShuiInPlanner` | `WardrobeState` | `true` |
+| `_preferredElement` | `WardrobeState` | `null` *(mengikuti hari kalender)* |
+| `SeedData.sizeOptions` | `SeedData` | `['XS', 'S', 'M', 'L', 'XL']` |
+| `SeedData.occasionOptions` | `SeedData` | `['Campus', 'Casual', 'Work', 'Formal']` |
+| `SeedData.paletteOptions` | `SeedData` | 8 warna: *Ivory Cream* (`#F3EDE1`), *Warm Sand* (`#D9C6AD`), *Oatmeal Beige* (`#CBB396`), *Olive Mist* (`#9A9B83`), *Warm Taupe* (`#B99B7B`), *Terracotta* (`#A66C52`), *Espresso* (`#6F4B37`), *Dark Brown* (`#49382F`) |
+
+### 4.2 Data Pakaian Awal (`SeedData.initialClothes()` — 8 Item)
+
+| ID | Nama Pakaian | Kategori | Warna | Ukuran | Favorit Awal |
+| :---: | :--- | :--- | :--- | :---: | :---: |
+| `c1` | Relaxed Linen Blouse | Tops | Ivory Cream | `M` | Ya |
+| `c2` | Tailored Wide Trousers | Bottoms | Warm Sand | `M` | Ya |
+| `c3` | Belted Minimal Trench | Outerwear | Oatmeal Beige | `L` | Tidak |
+| `c4` | Suede Penny Loafers | Shoes | Espresso | `39` | Ya |
+| `c5` | Woven Leather Tote | Accessories | Terracotta | `OS` | Ya |
+| `c6` | Ribbed Knit Cardigan | Tops | Olive Mist | `S` | Tidak |
+| `c7` | Pleated Midi Skirt | Bottoms | Dark Brown | `S` | Tidak |
+| `c8` | Saddle Leather Belt | Accessories | Warm Taupe | `M` | Tidak |
+
+*Ringkasan awal di Dashboard:* **8** *Total Clothes*, **5** *Categories*, **4** *Favorites*, dan **3** *Saved Outfits* (`o1`: *Campus Minimalist Look*, `o2`: *Warm Workday Edit*, `o3`: *Sunday Coffee Layers*). Draft awal di *Outfit Planner* terisi `4/5` slot (`c1`, `c2`, `c4`, `c5`; slot *Outerwear* kosong).
+
+### 4.3 Kebijakan Data, Empty State & Reset Data
+- **Persistensi Saat Ini:** State bersifat **in-memory** di objek `WardrobeState`. Tidak ada dependensi `shared_preferences`, `sqflite`, atau API autentikasi eksternal pada `pubspec.yaml` versi ini.
+- **Reset Data:** Karena data disimpan di memori runtime, menutup penuh (*kill/restart*) aplikasi otomatis mengembalikan data ke kondisi awal `SeedData`.
+- **Empty State:**
+  - *Wardrobe Catalog:* menampilkan ikon `checkroom_outlined` dan pesan *"No matching items"* bila pencarian atau filter kategori tidak menghasilkan data.
+  - *Favorites:* menampilkan lingkaran `favorite_border_rounded` dan pesan *"No favorites yet"* saat tidak ada item favorit.
+  - *Feng Shui Guide:* menampilkan kartu informatif yang menyarankan menambah pakaian sesuai warna pertama palet hari tersebut bila belum ada item cocok.
+  - *Outfit Planner:* menampilkan pesan *"No items in [Category] yet."* pada *slot picker* dan *"No saved outfits yet."* pada modal *Saved Outfits*.
+
+---
+
+## 5. Pola Pikir & Perancangan Arsitektur
+
+### 5.1 State Management & Single Source of Truth
+
+Seluruh state global aplikasi disimpan di satu instance **`WardrobeState`** (turunan `ChangeNotifier`) yang dibuat di `_MyWardrobeAppState` (`lib/main.dart`) dan diteruskan ke layar-layar melalui konstruktor.
+
+- **`MyWardrobeApp`** membungkus `MaterialApp` dengan `ListenableBuilder(listenable: _state)` sehingga perubahan `themeMode`, `SystemUiOverlayStyle`, dan seluruh tab di dalam `MainShell` (`IndexedStack`) langsung diperbarui tanpa kehilangan posisi tab aktif.
+- **Layar turunan (`push` routes) & Modal Sheet** — yaitu `ClothingDetailScreen`, `FavoritesScreen`, `FengShuiGuideScreen`, serta *bottom sheet* `_openSlotPicker` dan `_openSavedOutfits` di `OutfitPlannerScreen` — masing-masing dibungkus dengan `ListenableBuilder(listenable: state)` agar aksi toggle favorit, edit pakaian, maupun hapus outfit **langsung sinkron di layar yang sedang aktif**.
+- **Integritas Referensi:** Saat `deleteItem(id)` dipanggil, `WardrobeState` juga membersihkan ID item tersebut dari `_activeDraftSlots` (`_activeDraftSlots.updateAll((k, v) => v == id ? null : v)`) sehingga tidak pernah terjadi *dangling reference* atau *null crash* di Outfit Planner.
+- **Nilai Turunan Otomatis:** `categoryCount`, `favorites`, `todayFengShui`, dan `fengShuiMatchedItems` dihitung melalui *getter* langsung dari `_items`, menjamin angka statistik di Dashboard selalu konsisten dengan katalog dan favorit.
+
+### 5.2 Logika Daily Feng Shui Outfit Recommendation
+
+Dikelola sepenuhnya oleh **`lib/utils/fengshui_helper.dart`** (`FengShuiHelper`, `FengShuiElement`, `DailyFengShuiRecommendation`):
+
+1. **Pemetaan Hari → Elemen (`_elementForWeekday`):**
+   - **Senin** → `Water` (*Calm & Flowing*)
+   - **Selasa** → `Fire` (*Warm & Expressive*)
+   - **Rabu & Jumat** → `Metal` (*Clear & Refined*)
+   - **Kamis** → `Wood` (*Fresh & Creative*)
+   - **Sabtu & Minggu** → `Earth` (*Harmonious Day*)
+   *(Pengguna dapat menimpa pemetaan otomatis melalui menu **Feng Shui Preferences** di layar Profile.)*
+2. **Pencocokan Katalog (`itemMatches`):** mencocokkan `item.colorName.toLowerCase()` terhadap daftar `keywords` pada keempat `FengShuiColorSwatch` hari tersebut (misalnya untuk `Earth`: `terracotta`, `clay`, `rust`, `saddle`, `cream`, `ivory`, `white`, `linen`, `taupe`, `sand`, `beige`, `oatmeal`, `brown`, `espresso`, `olive`, `sage`).
+3. **Skor Harmoni (`harmonyLabel`):** menghitung rasio `matches / items.length` dari slot yang terisi di *Outfit Planner*:
+   - `>= 0.70` → **`Color Harmony: High · <Element> Balance`**
+   - `>= 0.40` → **`Color Harmony: Balanced · <Element>`**
+   - `< 0.40` → **`Color Harmony: Subtle · Add a <Color> piece`**
+4. **Warna yang Diminimalkan (`minimizeColors`):** menampilkan 2 *swatch* warna bernuansa redup sebagai referensi halus pada `FengShuiGuideScreen` tanpa membatasi kebebasan berekspresi pengguna.
+
+### 5.3 Strategi Pencegahan Overflow & Responsivitas (390 × 844 px)
+
+- Seluruh layar formulir dan konten panjang dibungkus `SafeArea` + `SingleChildScrollView` agar aman saat *soft keyboard* Android terbuka (`windowSoftInputMode="adjustResize"`).
+- Teks dinamis di dalam `Row` (judul kartu, badge elemen Feng Shui, nama pakaian, dan label *swatch*) dibungkus `Expanded` atau `Flexible` dengan `maxLines: 1` dan `overflow: TextOverflow.ellipsis`.
+- Grid menggunakan `SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: 0.84)` agar proporsi foto dan label konsisten di layar sempit (`390px`).
+- Pada `DashboardScreen`, deretan swatch warna menggunakan `Wrap` sehingga tidak memicu *horizontal overflow* saat ukuran font sistem diperbesar.
+- Seluruh foto jaringan dibungkus **`EditorialClothingImage`** yang menyediakan `loadingBuilder` dan `errorBuilder` ikon kategori sebagai *fallback* aman saat koneksi luring.
+- Area sentuh tombol ikon (*toggle tema*, *floating back/favorite*, *tab BottomNav*, *clear search*) dijaga minimal `48 × 48 px`.
+
+### 5.4 Diagram Alur Utama Aplikasi
 
 ```text
-lib/
-├── main.dart                         # Entry point, ThemeMode global, & SystemChrome overlay
-├── data/
-│   └── seed_data.dart                # Data awal pakaian, outfit, warna, ukuran, & acara
-├── models/
-│   ├── clothing_item.dart            # Model ClothingItem & enum ClothingCategory
-│   └── outfit.dart                   # Model Outfit (5 slot kategori + status Feng Shui)
-├── state/
-│   └── wardrobe_state.dart           # State reaktif aplikasi (CRUD, favorit, tema, outfit)
-├── theme/
-│   └── app_theme.dart                # AppColors, WardrobeThemeExt, lightTheme & darkTheme
-├── utils/
-│   └── fengshui_helper.dart          # Logika elemen harian, palet warna, & skor harmoni
-├── widgets/
-│   └── wardrobe_widgets.dart         # Komponen reusable (kartu grid, gambar fallback, toggle tema)
-└── screens/
-    ├── login_screen.dart             # Halaman Login + toggle tema pojok kanan atas
-    ├── register_screen.dart          # Halaman registrasi akun baru
-    ├── main_shell.dart               # Shell navigasi bawah (4 tab, tinggi 72px)
-    ├── dashboard_screen.dart         # Home dashboard + Today's Feng Shui Vibe Card
-    ├── wardrobe_screen.dart          # Katalog pakaian (search, filter, grid, FAB)
-    ├── add_edit_clothing_screen.dart # Form tambah / edit pakaian
-    ├── clothing_detail_screen.dart   # Detail pakaian + konfirmasi hapus & edit
-    ├── outfit_planner_screen.dart    # Kanvas 5 slot outfit + Saved Outfits sheet
-    ├── favorites_screen.dart         # Daftar pakaian favorit (sinkron real-time)
-    ├── profile_screen.dart           # Profil, preferensi Feng Shui, & switch tema
-    └── fengshui_guide_screen.dart    # Panduan energi harian & kecocokan lemari
+MyWardrobeApp (ListenableBuilder: ThemeMode + WardrobeState)
+└─► LoginScreen [Toggle Light/Dark Mode top-right]
+    ├─► RegisterScreen ──► MainShell
+    └─► Login ───────────► MainShell (BottomNav 4 Tab · 72px · IndexedStack)
+                           ├─► Tab 0: DashboardScreen (Home)
+                           │   ├─► Today's Feng Shui Vibe Card ──► FengShuiGuideScreen
+                           │   │                                   ├─► Best Match Card ──► ClothingDetailScreen
+                           │   │                                   └─► Build Outfit ─────► Tab 2 (Outfit Planner)
+                           │   ├─► Quick Action: Add Item ───────► AddEditClothingScreen
+                           │   ├─► Quick Action: Plan Outfit ────► Tab 2 (Outfit Planner)
+                           │   └─► Recently Added Card ──────────► ClothingDetailScreen
+                           ├─► Tab 1: WardrobeScreen (Search + Category Filter)
+                           │   ├─► Icon Heart (Header) ──────────► FavoritesScreen ──► ClothingDetailScreen
+                           │   ├─► FAB (+) ──────────────────────► AddEditClothingScreen
+                           │   └─► Clothing Grid Card ───────────► ClothingDetailScreen
+                           │                                       ├─► Edit Item ──► AddEditClothingScreen
+                           │                                       └─► Delete ─────► AlertDialog Konfirmasi
+                           ├─► Tab 2: OutfitPlannerScreen (5 Modular Slots + Feng Shui Toggle)
+                           │   ├─► Tap Slot ─────────────────────► Modal Bottom Sheet (Slot Picker)
+                           │   └─► Saved Outfits ────────────────► Modal Bottom Sheet (Daftar & Hapus)
+                           └─► Tab 3: ProfileScreen
+                               ├─► Edit Profile ─────────────────► _EditProfileDialog
+                               ├─► Feng Shui Preferences ────────► Modal Bottom Sheet (Auto / Element)
+                               ├─► Appearance Switch ────────────► Global Light ◄──► Dark Mode
+                               └─► Log Out ──────────────────────► LoginScreen (pushAndRemoveUntil)
 ```
 
 ---
 
-## Cara Menjalankan Aplikasi
+## 6. Desain & Sistem Visual
 
-Pastikan **Flutter SDK** (`>= 3.7.0`), **Android Studio / VS Code**, dan emulator atau perangkat Android sudah terpasang.
+- **Konsep Estetika:** *Modern Minimalist Fashion* — ruang putih lega, sudut membulat lembut, dan palet warna bumi hangat (*editorial warmth*).
+- **Tipografi:** `Poppins` (`google_fonts`) — `SemiBold` (`w600`) untuk judul (`22–26px`), `Medium` (`w500`) untuk subjudul/label/tombol (`11–16px`), dan `Regular` (`w400`) untuk teks isi (`13–14px`).
+- **Radius & Spacing (`AppColors`):** `screenPadding = 20`, `radiusHero = 20`, `radiusCard = 18`, `radiusInput = 12`, `radiusPill = 999`.
+- **Elevasi & Border (`editorialCardDecoration`):**
+  - *Light Mode:* bayangan lembut `BoxShadow(color: Color(0x0F49382F), blurRadius: 16, offset: Offset(0, 4))` *(setara `rgba(73,56,47,0.06)`)*.
+  - *Dark Mode:* tanpa drop shadow berat, diganti border *hairline* `1px` berwarna `#3D322B`.
+
+### Tabel Token Warna Dual-Theme (`lib/theme/app_theme.dart`)
+
+| Token / Peran | Konstanta `AppColors` | Light Mode | Dark Mode |
+| :--- | :--- | :---: | :---: |
+| **Background / Canvas** | `lightBg` / `darkBg` | Soft Cream `#F7F3EB` | Deep Espresso `#1C1714` |
+| **Primary Surface / Card / Input** | `lightSurface` / `darkSurface` | Pure White `#FFFFFF` | Warm Charcoal `#27201C` |
+| **Secondary Surface / Chip** | `lightSurfaceAlt` / `darkSurfaceAlt` | Warm Beige `#E8DDCD` | Soft Cocoa `#332A24` |
+| **Primary Accent / CTA** | `lightAccent` / `darkAccent` | Terracotta `#A66C52` | Warm Terracotta `#C88266` |
+| **Secondary Accent / Icon** | `lightSecondary` / `darkSecondary` | Muted Brown `#B99B7B` | Muted Sand `#A88E75` |
+| **Primary Text / Heading** | `lightTextPrimary` / `darkTextPrimary` | Dark Brown `#49382F` | Soft Cream `#F5EFE6` |
+| **Secondary Text (65%)** | `lightTextSecondary` / `darkTextSecondary` | `#A649382F` | `#A6F5EFE6` |
+| **Soft / Hairline Border** | `lightBorder` / `darkBorder` | `#EDE4D6` | `#3D322B` |
+| **Status / Danger Action** | `lightDanger` / `darkDanger` | `#9A4B33` | `#D9866A` |
+| **Harmony Olive Pill** | `lightOlivePill` / `darkOlivePill` | `#E6E6DC` | `#2F3027` |
+
+---
+
+## 7. Struktur Proyek
+
+Struktur direktori berikut 100% sesuai dengan isi repositori aktual:
+
+```text
+mywardrobe_flutter/
+├── android/                          # Konfigurasi native Android (izin INTERNET di AndroidManifest.xml)
+├── lib/
+│   ├── main.dart                     # Entry point, MyWardrobeApp, ThemeMode global, & SystemChrome
+│   ├── data/
+│   │   └── seed_data.dart            # SeedData: 8 item pakaian, 3 outfit, warna, ukuran, & acara
+│   ├── models/
+│   │   ├── clothing_item.dart        # Enum ClothingCategory & model ClothingItem (copyWith)
+│   │   └── outfit.dart               # Model Outfit (5 slot kategori + filledSlotCount)
+│   ├── state/
+│   │   └── wardrobe_state.dart       # WardrobeState (ChangeNotifier): CRUD, favorit, outfit, tema
+│   ├── theme/
+│   │   └── app_theme.dart            # AppColors, WardrobeThemeExt, AppTheme, editorialCardDecoration
+│   ├── utils/
+│   │   └── fengshui_helper.dart      # FengShuiElement, DailyFengShuiRecommendation, FengShuiHelper
+│   ├── widgets/
+│   │   └── wardrobe_widgets.dart     # EditorialClothingImage, ClothingGridCard, ThemeToggleIconButton
+│   └── screens/
+│       ├── login_screen.dart         # LoginScreen + toggle Light/Dark kanan atas
+│       ├── register_screen.dart      # RegisterScreen (input akun baru)
+│       ├── main_shell.dart           # MainShell (BottomNav 4 tab · 72px · IndexedStack)
+│       ├── dashboard_screen.dart     # DashboardScreen + Today's Feng Shui Vibe Card
+│       ├── wardrobe_screen.dart      # WardrobeScreen (search, clear, filter chip, grid, FAB)
+│       ├── add_edit_clothing_screen.dart # Form tambah/edit item pakaian
+│       ├── clothing_detail_screen.dart   # Detail pakaian (ListenableBuilder + konfirmasi hapus)
+│       ├── outfit_planner_screen.dart    # Kanvas 5 slot outfit + Feng Shui toggle + Saved Outfits
+│       ├── favorites_screen.dart     # Grid favorit reaktif + empty state
+│       ├── profile_screen.dart       # Profil, _EditProfileDialog, preferensi Feng Shui, Appearance
+│       └── fengshui_guide_screen.dart    # Panduan energi harian & kartu Best Match
+├── test/
+│   └── widget_test.dart              # 5 automated unit & widget tests
+├── analysis_options.yaml             # Konfigurasi flutter_lints (package:flutter_lints/flutter.yaml)
+├── pubspec.yaml                      # Konfigurasi dependensi (sdk ^3.7.0, google_fonts ^6.2.1)
+└── README.md                         # Dokumentasi proyek
+```
+
+---
+
+## 8. Menjalankan, Pengujian & Troubleshooting
+
+### 8.1 Prasyarat
+- **Flutter SDK** dengan **Dart SDK `^3.7.0`**
+- **Android Studio / VS Code** dengan Android SDK & Emulator (atau perangkat Android dengan *USB Debugging*)
+- Koneksi internet untuk memuat font **Poppins** (`google_fonts`) dan foto **Unsplash** (izin `android.permission.INTERNET` sudah aktif di `android/app/src/main/AndroidManifest.xml`).
+
+### 8.2 Perintah Utama
 
 ```bash
-# 1. Clone repository
 git clone https://github.com/deaannd994-art/mywardrobe_flutter.git
-
-# 2. Masuk ke direktori proyek
 cd mywardrobe_flutter
-
-# 3. Unduh seluruh dependensi
 flutter pub get
-
-# 4. Jalankan pemeriksaan statis (opsional)
 flutter analyze
-
-# 5. Jalankan aplikasi di emulator / perangkat Android
+flutter test
 flutter run
 ```
 
----
+> **Catatan Windows PowerShell 5.1:** PowerShell 5.1 tidak mendukung operator `&&`. Gunakan titik koma (`;`) untuk menggabungkan perintah:
+> ```powershell
+> cd D:\my_wardrobe; flutter pub get; flutter analyze; flutter test
+> ```
 
-## Pengujian & Verifikasi
+### 8.3 Cakupan Pengujian (`test/widget_test.dart`)
 
-Verifikasi otomatis dan *QA Checklist* yang telah dijalankan pada proyek:
+| Jenis Test | Deskripsi Pengujian | Status |
+| :--- | :--- | :---: |
+| Widget Test | `MyWardrobe renders Login and toggles theme` — memastikan layar Login tampil dan toggle ikon Dark/Light berfungsi. | Lulus |
+| Widget Test | `ClothingDetailScreen updates favorite icon reactively` — memastikan ikon favorit langsung berubah saat ditekan. | Lulus |
+| Widget Test | `FavoritesScreen updates live when item is unfavorited` — memastikan jumlah *saved items* langsung berkurang saat unfavorite. | Lulus |
+| Unit Test | `WardrobeState CRUD and FengShui harmony scoring work accurately` — memvalidasi tambah/cari/hapus item & skor harmoni. | Lulus |
+| Unit Test | `FengShuiHelper returns daily recommendation for every weekday` — memvalidasi 4 *luckyColors*, 2 *minimizeColors*, dan tips untuk 7 hari. | Lulus |
 
-- [x] **`flutter analyze`**: **`No issues found!`** (bebas *error*, *warning*, dan pelanggaran lint).
-- [x] **`flutter test`**: seluruh *unit test* dan *widget test* lulus (`Login` + toggle tema, reaktivitas `ClothingDetailScreen`, sinkronisasi `FavoritesScreen`, CRUD `WardrobeState`, serta pemetaan 7 hari `FengShuiHelper`).
-- [x] **Dual-Theme Switch**: berpindah mulus antara Light Mode & Dark Mode dari layar `Login` maupun menu `Appearance` di layar `Profile`.
-- [x] **Navigasi & CRUD Reaktif**: Bottom Navigation Bar 4 tab tanpa kehilangan state; tambah/edit/hapus/favorit langsung memperbarui seluruh layar yang terbuka maupun *modal bottom sheet*.
-- [x] **Keamanan UI & Offline**: semua gambar memiliki `errorBuilder` fallback ikon, konfirmasi hapus sebelum menghapus item, izin `INTERNET` aktif pada `AndroidManifest.xml` untuk *release build*, serta pencegahan *overflow* pada viewport `390 × 844 px`.
-
----
-
-## Tangkapan Layar (Screenshot)
-
-> Silakan letakkan tangkapan layar aplikasi di folder `docs/screenshots/` dan sesuaikan nama file di tabel berikut:
-
-| Layar | Light Mode | Dark Mode |
-| :--- | :---: | :---: |
-| **Login** | ![Login Light](docs/screenshots/login_light.png) | ![Login Dark](docs/screenshots/login_dark.png) |
-| **Home / Dashboard** | ![Home Light](docs/screenshots/home_light.png) | ![Home Dark](docs/screenshots/home_dark.png) |
-| **Wardrobe Catalog** | ![Wardrobe Light](docs/screenshots/wardrobe_light.png) | ![Wardrobe Dark](docs/screenshots/wardrobe_dark.png) |
-| **Outfit Planner** | ![Outfit Light](docs/screenshots/outfit_light.png) | ![Outfit Dark](docs/screenshots/outfit_dark.png) |
-| **Daily Feng Shui Guide** | ![Feng Shui Light](docs/screenshots/fengshui_light.png) | ![Feng Shui Dark](docs/screenshots/fengshui_dark.png) |
-| **Profile** | ![Profile Light](docs/screenshots/profile_light.png) | ![Profile Dark](docs/screenshots/profile_dark.png) |
+### 8.4 Troubleshooting Umum
+- **Foto pakaian tidak tampil / offline:** `EditorialClothingImage` otomatis menampilkan *fallback* kotak warna pakaian + ikon kategori (`errorBuilder`), sehingga aplikasi tetap bebas *red error screen*. Pastikan koneksi internet aktif jika ingin menampilkan foto dari Unsplash.
+- **Font Poppins tidak termuat pada *release APK*:** Pastikan baris `<uses-permission android:name="android.permission.INTERNET"/>` ada di `android/app/src/main/AndroidManifest.xml` (sudah dikonfigurasi).
+- **Ingin mengembalikan data pakaian ke kondisi awal:** Tutup penuh aplikasi lalu buka kembali (karena penyimpanan masih *in-memory*, state otomatis ter-reset ke `SeedData`).
+- **Kendala cache build / Gradle:** Jalankan perintah pembersihan berikut:
+  ```powershell
+  flutter clean; flutter pub get
+  ```
 
 ---
 
-## Identitas Pengembang
+## 9. Identitas Pengembang
 
 | Informasi | Detail |
 | :--- | :--- |
 | **Nama** | Dea Ananda |
 | **NIM** | *(Isi NIM Anda)* |
+| **Kelas** | *(Isi Kelas Anda)* |
 | **Program Studi** | Teknik Informatika |
 | **Mata Kuliah** | *(Isi Nama Mata Kuliah)* |
 | **Dosen Pengampu** | *(Isi Nama Dosen Pengampu)* |
-| **Repository** | [github.com/deaannd994-art/mywardrobe_flutter](https://github.com/deaannd994-art/mywardrobe_flutter) |
+| **Repository GitHub** | [https://github.com/deaannd994-art/mywardrobe_flutter](https://github.com/deaannd994-art/mywardrobe_flutter) |
+
+---
+
+## 10. Panduan Commit & Push
+
+Untuk memperbarui repositori GitHub di branch `main` (perintah aman untuk Windows PowerShell):
+
+```powershell
+git status
+git add README.md
+git commit -m "docs: perbarui README dengan dokumentasi arsitektur dan panduan lengkap MyWardrobe"
+git push origin main
+```
 
 ---
 
 <div align="center">
-<sub>Dibuat dengan Flutter & Material 3 · MyWardrobe © 2026</sub>
+<sub>MyWardrobe · Digital Clothing Catalog &amp; Outfit Planner · Flutter &amp; Material 3 · 2026</sub>
 </div>
