@@ -127,33 +127,6 @@ Verifikasi otomatis dan *QA Checklist* yang telah dijalankan pada proyek:
 
 ---
 
-## Tangkapan Layar (Screenshot)
-
-> Silakan letakkan tangkapan layar aplikasi di folder `docs/screenshots/` dan sesuaikan nama file di tabel berikut:
-
-| Layar | Light Mode | Dark Mode |
-| :--- | :---: | :---: |
-| **Login** | ![Login Light](docs/screenshots/login_light.png) | ![Login Dark](docs/screenshots/login_dark.png) |
-| **Home / Dashboard** | ![Home Light](docs/screenshots/home_light.png) | ![Home Dark](docs/screenshots/home_dark.png) |
-| **Wardrobe Catalog** | ![Wardrobe Light](docs/screenshots/wardrobe_light.png) | ![Wardrobe Dark](docs/screenshots/wardrobe_dark.png) |
-| **Outfit Planner** | ![Outfit Light](docs/screenshots/outfit_light.png) | ![Outfit Dark](docs/screenshots/outfit_dark.png) |
-| **Daily Feng Shui Guide** | ![Feng Shui Light](docs/screenshots/fengshui_light.png) | ![Feng Shui Dark](docs/screenshots/fengshui_dark.png) |
-| **Profile** | ![Profile Light](docs/screenshots/profile_light.png) | ![Profile Dark](docs/screenshots/profile_dark.png) |
-
----
-
-## Identitas Pengembang
-
-| Informasi | Detail |
-| :--- | :--- |
-| **Nama** | Dea Ananda |
-| **NIM** | *(Isi NIM Anda)* |
-| **Program Studi** | Teknik Informatika |
-| **Mata Kuliah** | *(Isi Nama Mata Kuliah)* |
-| **Dosen Pengampu** | *(Isi Nama Dosen Pengampu)* |
-| **Repository** | [github.com/deaannd994-art/mywardrobe_flutter](https://github.com/deaannd994-art/mywardrobe_flutter) |
-
----
 
 <div align="center">
 <sub>Dibuat dengan Flutter & Material 3 · MyWardrobe © 2026</sub>
