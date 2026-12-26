@@ -29,24 +29,6 @@
 
 ---
 
-## Daftar Isi
-
-[Judul & Ringkasan Proyek](#-judul--ringkasan-proyek)
-[Daftar Isi](#-daftar-isi)
-[Fitur Utama](#-fitur-utama)
-[Akun Awal, Data Awal & Kebijakan Data](#-akun-awal-data-awal--kebijakan-data)
-[Pola Pikir & Perancangan Arsitektur](#-pola-pikir--perancangan-arsitektur)
- - [State Management & Single Source of Truth](#-state-management--single-source-of-truth)
- - [Logika Daily Feng Shui Outfit Recommendation](#-logika-daily-feng-shui-outfit-recommendation)
- - [Strategi Pencegahan Overflow & Responsivitas (390 × 844 px)](#-strategi-pencegahan-overflow--responsivitas-390--844-px)
- - [Diagram Alur Utama Aplikasi](#-diagram-alur-utama-aplikasi)
-[Desain & Sistem Visual](#-desain--sistem-visual)
-[Struktur Proyek](#-struktur-proyek)
-[Menjalankan, Pengujian & Troubleshooting](#-menjalankan-pengujian--troubleshooting)
-[Panduan Commit & Push](#-panduan-commit--push)
-
----
-
 ## Fitur Utama
 
 | Modul / Layar | File Implementasi | Ringkasan Fitur |
