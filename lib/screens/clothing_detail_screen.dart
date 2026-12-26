@@ -77,10 +77,8 @@ class ClothingDetailScreen extends StatelessWidget {
                         borderRadius: const BorderRadius.vertical(
                           bottom: Radius.circular(26),
                         ),
-                        child: EditorialClothingImage(
-                          imageUrl: item.imageUrl,
-                          fallbackColor: item.color,
-                          fallbackIcon: item.category.fallbackIcon,
+                        child: ClothingImageView.fromItem(
+                          item,
                           borderRadius: 0,
                         ),
                       ),

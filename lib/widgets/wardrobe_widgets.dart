@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import '../models/clothing_item.dart';
 import '../theme/app_theme.dart';
+import 'clothing_image_view.dart';
 
-/// Safe editorial fashion image with soft color-tinted fallback for offline use.
+export 'clothing_image_view.dart';
+
+/// Backward-compatible wrapper around [ClothingImageView] for static editorial
+/// photos (Login rack, user avatar, etc.).
 class EditorialClothingImage extends StatelessWidget {
   final String imageUrl;
   final Color fallbackColor;
@@ -21,39 +25,12 @@ class EditorialClothingImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = WardrobeThemeExt.of(context);
-    final iconColor = fallbackColor.computeLuminance() > 0.55
-        ? const Color(0xFF49382F)
-        : Colors.white.withValues(alpha: 0.9);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: Container(
-        color: fallbackColor.withValues(alpha: ext.isDark ? 0.92 : 1),
-        child: Image.network(
-          imageUrl,
-          fit: fit,
-          width: double.infinity,
-          height: double.infinity,
-          loadingBuilder: (context, child, progress) {
-            if (progress == null) return child;
-            return Center(
-              child: Icon(
-                fallbackIcon,
-                size: 32,
-                color: iconColor.withValues(alpha: 0.45),
-              ),
-            );
-          },
-          errorBuilder: (context, error, stack) => Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(fallbackIcon, size: 34, color: iconColor.withValues(alpha: 0.72)),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return ClothingImageView(
+      imageUrl: imageUrl,
+      fallbackColor: fallbackColor,
+      fallbackIcon: fallbackIcon,
+      borderRadius: borderRadius,
+      fit: fit,
     );
   }
 }
@@ -91,10 +68,8 @@ class ClothingGridCard extends StatelessWidget {
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: EditorialClothingImage(
-                      imageUrl: item.imageUrl,
-                      fallbackColor: item.color,
-                      fallbackIcon: item.category.fallbackIcon,
+                    child: ClothingImageView.fromItem(
+                      item,
                       borderRadius: 12,
                     ),
                   ),
@@ -132,7 +107,9 @@ class ClothingGridCard extends StatelessWidget {
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          item.isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                          item.isFavorite
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
                           size: 16,
                           color: item.isFavorite ? scheme.primary : scheme.secondary,
                         ),

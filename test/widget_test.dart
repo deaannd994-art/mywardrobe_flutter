@@ -1,11 +1,14 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_wardrobe/main.dart';
 import 'package:my_wardrobe/models/clothing_item.dart';
+import 'package:my_wardrobe/screens/add_edit_clothing_screen.dart';
 import 'package:my_wardrobe/screens/clothing_detail_screen.dart';
 import 'package:my_wardrobe/screens/favorites_screen.dart';
 import 'package:my_wardrobe/state/wardrobe_state.dart';
 import 'package:my_wardrobe/utils/fengshui_helper.dart';
+import 'package:my_wardrobe/widgets/clothing_image_view.dart';
 
 void main() {
   testWidgets('MyWardrobe renders Login and toggles theme', (tester) async {
@@ -107,5 +110,38 @@ void main() {
       expect(rec.minimizeColors.length, 2);
       expect(rec.stylingTip.isNotEmpty, true);
     }
+  });
+
+  testWidgets('AddEditClothingScreen opens Camera & Gallery bottom sheet', (tester) async {
+    final state = WardrobeState();
+    await tester.pumpWidget(
+      MaterialApp(home: AddEditClothingScreen(state: state)),
+    );
+    await tester.pump();
+
+    expect(find.text('Upload clothing photo'), findsOneWidget);
+    await tester.tap(find.text('Upload clothing photo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Take Photo (Camera)'), findsOneWidget);
+    expect(find.text('Choose from Gallery'), findsOneWidget);
+    expect(find.text('Remove Photo'), findsNothing);
+  });
+
+  testWidgets('ClothingImageView renders fallback icon when no image source exists', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ClothingImageView(
+            imageUrl: '',
+            localImageBytes: Uint8List(0),
+            fallbackColor: const Color(0xFFE8DDCD),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byIcon(Icons.checkroom), findsOneWidget);
   });
 }

@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 enum ClothingCategory {
@@ -35,6 +36,8 @@ class ClothingItem {
   final String size;
   final String description;
   final String imageUrl;
+  final String? localImagePath;
+  final Uint8List? localImageBytes;
   final bool isFavorite;
   final DateTime addedAt;
 
@@ -47,9 +50,17 @@ class ClothingItem {
     required this.size,
     required this.description,
     required this.imageUrl,
+    this.localImagePath,
+    this.localImageBytes,
     this.isFavorite = false,
     required this.addedAt,
   });
+
+  bool get hasLocalImage =>
+      (localImageBytes != null && localImageBytes!.isNotEmpty) ||
+      (localImagePath != null && localImagePath!.isNotEmpty);
+
+  bool get hasAnyImage => hasLocalImage || imageUrl.isNotEmpty;
 
   ClothingItem copyWith({
     String? id,
@@ -60,6 +71,9 @@ class ClothingItem {
     String? size,
     String? description,
     String? imageUrl,
+    String? localImagePath,
+    Uint8List? localImageBytes,
+    bool clearLocalImage = false,
     bool? isFavorite,
     DateTime? addedAt,
   }) {
@@ -72,6 +86,10 @@ class ClothingItem {
       size: size ?? this.size,
       description: description ?? this.description,
       imageUrl: imageUrl ?? this.imageUrl,
+      localImagePath:
+          clearLocalImage ? null : (localImagePath ?? this.localImagePath),
+      localImageBytes:
+          clearLocalImage ? null : (localImageBytes ?? this.localImageBytes),
       isFavorite: isFavorite ?? this.isFavorite,
       addedAt: addedAt ?? this.addedAt,
     );

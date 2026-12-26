@@ -1,8 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import '../data/seed_data.dart';
 import '../models/clothing_item.dart';
 import '../state/wardrobe_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/clothing_image_view.dart';
 
 class AddEditClothingScreen extends StatefulWidget {
   final WardrobeState state;
@@ -19,13 +23,23 @@ class AddEditClothingScreen extends StatefulWidget {
 }
 
 class _AddEditClothingScreenState extends State<AddEditClothingScreen> {
+  final ImagePicker _picker = ImagePicker();
   late final TextEditingController _nameCtrl;
   late final TextEditingController _descCtrl;
   late ClothingCategory _category;
   late MapEntry<String, Color> _color;
   late String _size;
 
+  String? _localImagePath;
+  Uint8List? _localImageBytes;
+  String _imageUrl = '';
+  bool _isPickingImage = false;
+
   bool get _isEditing => widget.existingItem != null;
+  bool get _hasSelectedPhoto =>
+      (_localImageBytes != null && _localImageBytes!.isNotEmpty) ||
+      (_localImagePath != null && _localImagePath!.isNotEmpty) ||
+      _imageUrl.trim().isNotEmpty;
 
   @override
   void initState() {
@@ -35,6 +49,9 @@ class _AddEditClothingScreenState extends State<AddEditClothingScreen> {
     _descCtrl = TextEditingController(text: it?.description ?? '');
     _category = it?.category ?? ClothingCategory.tops;
     _size = it?.size ?? 'M';
+    _localImagePath = it?.localImagePath;
+    _localImageBytes = it?.localImageBytes;
+    _imageUrl = it?.imageUrl ?? '';
     _color = it != null
         ? SeedData.paletteOptions.firstWhere(
             (e) => e.key.toLowerCase() == it.colorName.toLowerCase(),
@@ -50,12 +67,155 @@ class _AddEditClothingScreenState extends State<AddEditClothingScreen> {
     super.dispose();
   }
 
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    setState(() => _isPickingImage = true);
+    try {
+      final XFile? picked = await _picker.pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1200,
+      );
+      if (picked == null) {
+        _showMessage('Photo selection cancelled.');
+        return;
+      }
+
+      if (kIsWeb) {
+        final bytes = await picked.readAsBytes();
+        if (!mounted) return;
+        setState(() {
+          _localImageBytes = bytes;
+          _localImagePath = null;
+          _imageUrl = '';
+        });
+      } else {
+        if (!mounted) return;
+        setState(() {
+          _localImagePath = picked.path;
+          _localImageBytes = null;
+          _imageUrl = '';
+        });
+      }
+    } on PlatformException catch (e) {
+      final denied = e.code.toLowerCase().contains('denied') ||
+          e.code.toLowerCase().contains('permission');
+      _showMessage(
+        denied
+            ? 'Permission denied. Enable camera or gallery access in settings.'
+            : 'Could not load photo. Please try again.',
+      );
+    } catch (_) {
+      _showMessage('Unable to access camera or gallery right now.');
+    } finally {
+      if (mounted) {
+        setState(() => _isPickingImage = false);
+      }
+    }
+  }
+
+  void _removePhoto() {
+    setState(() {
+      _localImagePath = null;
+      _localImageBytes = null;
+      _imageUrl = '';
+    });
+    _showMessage('Photo removed.');
+  }
+
+  void _showPhotoPickerSheet() {
+    final scheme = Theme.of(context).colorScheme;
+    final ext = WardrobeThemeExt.of(context);
+    final textTheme = Theme.of(context).textTheme;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: ext.border,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  _hasSelectedPhoto ? 'Update Clothing Photo' : 'Add Clothing Photo',
+                  style: textTheme.titleLarge,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Choose a clear photo on a neutral background for best results.',
+                  style: textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 16),
+                _PickerOptionTile(
+                  icon: Icons.camera_alt_outlined,
+                  iconColor: scheme.primary,
+                  title: 'Take Photo (Camera)',
+                  subtitle: 'Capture a garment directly with your camera',
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _pickImage(ImageSource.camera);
+                  },
+                ),
+                const SizedBox(height: 10),
+                _PickerOptionTile(
+                  icon: Icons.photo_library_outlined,
+                  iconColor: scheme.primary,
+                  title: 'Choose from Gallery',
+                  subtitle: 'Select an existing photo from your device',
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _pickImage(ImageSource.gallery);
+                  },
+                ),
+                if (_hasSelectedPhoto) ...[
+                  const SizedBox(height: 10),
+                  _PickerOptionTile(
+                    icon: Icons.delete_outline_rounded,
+                    iconColor: ext.danger,
+                    title: 'Remove Photo',
+                    titleColor: ext.danger,
+                    subtitle: 'Clear the current image from this item',
+                    onTap: () {
+                      Navigator.of(ctx).pop();
+                      _removePhoto();
+                    },
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   void _save() {
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter an item name.')),
-      );
+      _showMessage('Please enter an item name.');
       return;
     }
 
@@ -69,16 +229,16 @@ class _AddEditClothingScreenState extends State<AddEditClothingScreen> {
       description: _descCtrl.text.trim().isEmpty
           ? 'Minimalist wardrobe piece in ${_color.key.toLowerCase()}.'
           : _descCtrl.text.trim(),
-      imageUrl: widget.existingItem?.imageUrl ?? SeedData.editorialRackUrl,
+      imageUrl: _imageUrl,
+      localImagePath: _localImagePath,
+      localImageBytes: _localImageBytes,
       isFavorite: widget.existingItem?.isFavorite ?? false,
       addedAt: widget.existingItem?.addedAt ?? DateTime.now(),
     );
 
     widget.state.saveItem(item);
     Navigator.of(context).pop();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(_isEditing ? 'Item updated.' : 'Added "$name" to wardrobe.')),
-    );
+    _showMessage(_isEditing ? 'Item updated.' : 'Added "$name" to wardrobe.');
   }
 
   @override
@@ -118,48 +278,113 @@ class _AddEditClothingScreenState extends State<AddEditClothingScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Upload photo area
+                    // Interactive Photo Upload / Preview Area
                     InkWell(
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Camera & gallery picker ready to connect.'),
-                          ),
-                        );
-                      },
+                      onTap: _isPickingImage ? null : _showPhotoPickerSheet,
                       borderRadius: BorderRadius.circular(18),
-                      child: Container(
-                        height: 156,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        height: 196,
                         decoration: BoxDecoration(
                           color: ext.surfaceAlt,
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(
-                            color: scheme.secondary,
-                            width: 1.5,
+                            color: _hasSelectedPhoto ? ext.border : scheme.secondary,
+                            width: _hasSelectedPhoto ? 1.2 : 1.5,
                           ),
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                color: scheme.surface,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                Icons.camera_alt_outlined,
-                                color: scheme.primary,
-                                size: 22,
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Text('Upload clothing photo', style: textTheme.titleSmall),
-                            const SizedBox(height: 2),
-                            Text('Camera or Gallery · JPG, PNG', style: textTheme.labelSmall),
-                          ],
-                        ),
+                        child: _isPickingImage
+                            ? Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    CircularProgressIndicator(
+                                      strokeWidth: 2.4,
+                                      color: scheme.primary,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text('Loading photo...', style: textTheme.labelMedium),
+                                  ],
+                                ),
+                              )
+                            : _hasSelectedPhoto
+                                ? Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      ClothingImageView(
+                                        imageUrl: _imageUrl,
+                                        localImagePath: _localImagePath,
+                                        localImageBytes: _localImageBytes,
+                                        fallbackColor: _color.value,
+                                        fallbackIcon: _category.fallbackIcon,
+                                        borderRadius: 17,
+                                        fit: BoxFit.cover,
+                                      ),
+                                      Positioned(
+                                        right: 12,
+                                        bottom: 12,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 7,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: scheme.surface.withValues(alpha: 0.92),
+                                            borderRadius: BorderRadius.circular(999),
+                                            border: ext.isDark
+                                                ? Border.all(color: ext.border)
+                                                : null,
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                Icons.edit_outlined,
+                                                size: 14,
+                                                color: scheme.primary,
+                                              ),
+                                              const SizedBox(width: 5),
+                                              Text(
+                                                'Edit Photo',
+                                                style: textTheme.labelSmall?.copyWith(
+                                                  color: scheme.onSurface,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Container(
+                                        width: 52,
+                                        height: 52,
+                                        decoration: BoxDecoration(
+                                          color: scheme.surface,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Icon(
+                                          Icons.camera_alt_outlined,
+                                          color: scheme.primary,
+                                          size: 24,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        'Upload clothing photo',
+                                        style: textTheme.titleSmall,
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Tap to use Camera or Gallery',
+                                        style: textTheme.labelSmall,
+                                      ),
+                                    ],
+                                  ),
                       ),
                     ),
                     const SizedBox(height: 18),
@@ -308,6 +533,77 @@ class _AddEditClothingScreenState extends State<AddEditClothingScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PickerOptionTile extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final Color? titleColor;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _PickerOptionTile({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    this.titleColor,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ext = WardrobeThemeExt.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: ext.border),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: ext.surfaceAlt,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, size: 22, color: iconColor),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: textTheme.titleSmall?.copyWith(color: titleColor),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(subtitle, style: textTheme.labelSmall),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: Theme.of(context).colorScheme.secondary,
+              ),
+            ],
+          ),
         ),
       ),
     );

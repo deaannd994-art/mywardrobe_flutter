@@ -409,10 +409,8 @@ class _OutfitPlannerScreenState extends State<OutfitPlannerScreen> {
                                       SizedBox(
                                         width: 52,
                                         height: 52,
-                                        child: EditorialClothingImage(
-                                          imageUrl: selected.imageUrl,
-                                          fallbackColor: selected.color,
-                                          fallbackIcon: cat.fallbackIcon,
+                                        child: ClothingImageView.fromItem(
+                                          selected,
                                           borderRadius: 10,
                                         ),
                                       ),
