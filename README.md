@@ -31,20 +31,19 @@
 
 ## Daftar Isi
 
-1. [Judul & Ringkasan Proyek](#1-judul--ringkasan-proyek)
-2. [Daftar Isi](#2-daftar-isi)
-3. [Fitur Utama](#3-fitur-utama)
-4. [Akun Awal, Data Awal & Kebijakan Data](#4-akun-awal-data-awal--kebijakan-data)
-5. [Pola Pikir & Perancangan Arsitektur](#5-pola-pikir--perancangan-arsitektur)
-   - [State Management & Single Source of Truth](#51-state-management--single-source-of-truth)
-   - [Logika Daily Feng Shui Outfit Recommendation](#52-logika-daily-feng-shui-outfit-recommendation)
-   - [Strategi Pencegahan Overflow & Responsivitas (390 × 844 px)](#53-strategi-pencegahan-overflow--responsivitas-390--844-px)
-   - [Diagram Alur Utama Aplikasi](#54-diagram-alur-utama-aplikasi)
-6. [Desain & Sistem Visual](#6-desain--sistem-visual)
-7. [Struktur Proyek](#7-struktur-proyek)
-8. [Menjalankan, Pengujian & Troubleshooting](#8-menjalankan-pengujian--troubleshooting)
-9. [Identitas Pengembang](#9-identitas-pengembang)
-10. [Panduan Commit & Push](#10-panduan-commit--push)
+[Judul & Ringkasan Proyek](#-judul--ringkasan-proyek)
+[Daftar Isi](#-daftar-isi)
+[Fitur Utama](#-fitur-utama)
+[Akun Awal, Data Awal & Kebijakan Data](#-akun-awal-data-awal--kebijakan-data)
+[Pola Pikir & Perancangan Arsitektur](#-pola-pikir--perancangan-arsitektur)
+ - [State Management & Single Source of Truth](#-state-management--single-source-of-truth)
+ - [Logika Daily Feng Shui Outfit Recommendation](#-logika-daily-feng-shui-outfit-recommendation)
+ - [Strategi Pencegahan Overflow & Responsivitas (390 × 844 px)](#-strategi-pencegahan-overflow--responsivitas-390--844-px)
+ - [Diagram Alur Utama Aplikasi](#-diagram-alur-utama-aplikasi)
+[Desain & Sistem Visual](#-desain--sistem-visual)
+[Struktur Proyek](#-struktur-proyek)
+[Menjalankan, Pengujian & Troubleshooting](#-menjalankan-pengujian--troubleshooting)
+[Panduan Commit & Push](#-panduan-commit--push)
 
 ---
 
