@@ -16,7 +16,7 @@
 
 ---
 
-## 1. Judul & Ringkasan Proyek
+## Judul & Ringkasan Proyek
 
 **MyWardrobe – Digital Clothing Catalog & Outfit Planner** adalah aplikasi mobile Android berbasis **Flutter (Material 3)** yang dirancang khusus sebagai *lemari digital pribadi* — bukan *e-commerce* — untuk membantu pengguna merapikan koleksi pakaian, menandai item favorit, merencanakan *outfit* harian, dan mendapatkan inspirasi warna yang harmonis melalui fitur **Daily Feng Shui Outfit Recommendation**.
 
@@ -29,26 +29,7 @@
 
 ---
 
-## 2. Daftar Isi
-
-1. [Judul & Ringkasan Proyek](#1-judul--ringkasan-proyek)
-2. [Daftar Isi](#2-daftar-isi)
-3. [Fitur Utama](#3-fitur-utama)
-4. [Akun Awal, Data Awal & Kebijakan Data](#4-akun-awal-data-awal--kebijakan-data)
-5. [Pola Pikir & Perancangan Arsitektur](#5-pola-pikir--perancangan-arsitektur)
-   - [State Management & Single Source of Truth](#51-state-management--single-source-of-truth)
-   - [Logika Daily Feng Shui Outfit Recommendation](#52-logika-daily-feng-shui-outfit-recommendation)
-   - [Strategi Pencegahan Overflow & Responsivitas (390 × 844 px)](#53-strategi-pencegahan-overflow--responsivitas-390--844-px)
-   - [Diagram Alur Utama Aplikasi](#54-diagram-alur-utama-aplikasi)
-6. [Desain & Sistem Visual](#6-desain--sistem-visual)
-7. [Struktur Proyek](#7-struktur-proyek)
-8. [Menjalankan, Pengujian & Troubleshooting](#8-menjalankan-pengujian--troubleshooting)
-9. [Identitas Pengembang](#9-identitas-pengembang)
-10. [Panduan Commit & Push](#10-panduan-commit--push)
-
----
-
-## 3. Fitur Utama
+## Fitur Utama
 
 | Modul / Layar | File Implementasi | Ringkasan Fitur |
 | :--- | :--- | :--- |
@@ -63,11 +44,11 @@
 
 ---
 
-## 4. Akun Awal, Data Awal & Kebijakan Data
+## Akun Awal, Data Awal & Kebijakan Data
 
 Seluruh data awal didefinisikan secara terpusat di **`lib/data/seed_data.dart`** (`SeedData`) dan dimuat ke **`lib/state/wardrobe_state.dart`** (`WardrobeState`) saat aplikasi pertama kali dijalankan.
 
-### 4.1 Profil Default & Konstanta Form
+### Profil Default & Konstanta Form
 
 | Atribut / Konstanta | Sumber Kode | Nilai Awal |
 | :--- | :--- | :--- |
@@ -80,7 +61,7 @@ Seluruh data awal didefinisikan secara terpusat di **`lib/data/seed_data.dart`**
 | `SeedData.occasionOptions` | `SeedData` | `['Campus', 'Casual', 'Work', 'Formal']` |
 | `SeedData.paletteOptions` | `SeedData` | 8 warna: *Ivory Cream* (`#F3EDE1`), *Warm Sand* (`#D9C6AD`), *Oatmeal Beige* (`#CBB396`), *Olive Mist* (`#9A9B83`), *Warm Taupe* (`#B99B7B`), *Terracotta* (`#A66C52`), *Espresso* (`#6F4B37`), *Dark Brown* (`#49382F`) |
 
-### 4.2 Data Pakaian Awal (`SeedData.initialClothes()` — 8 Item)
+### Data Pakaian Awal (`SeedData.initialClothes()` — 8 Item)
 
 | ID | Nama Pakaian | Kategori | Warna | Ukuran | Favorit Awal |
 | :---: | :--- | :--- | :--- | :---: | :---: |
@@ -95,7 +76,7 @@ Seluruh data awal didefinisikan secara terpusat di **`lib/data/seed_data.dart`**
 
 *Ringkasan awal di Dashboard:* **8** *Total Clothes*, **5** *Categories*, **4** *Favorites*, dan **3** *Saved Outfits* (`o1`: *Campus Minimalist Look*, `o2`: *Warm Workday Edit*, `o3`: *Sunday Coffee Layers*). Draft awal di *Outfit Planner* terisi `4/5` slot (`c1`, `c2`, `c4`, `c5`; slot *Outerwear* kosong).
 
-### 4.3 Kebijakan Data, Empty State & Reset Data
+### Kebijakan Data, Empty State & Reset Data
 - **Persistensi Saat Ini:** State bersifat **in-memory** di objek `WardrobeState`. Tidak ada dependensi `shared_preferences`, `sqflite`, atau API autentikasi eksternal pada `pubspec.yaml` versi ini.
 - **Reset Data:** Karena data disimpan di memori runtime, menutup penuh (*kill/restart*) aplikasi otomatis mengembalikan data ke kondisi awal `SeedData`.
 - **Empty State:**
@@ -106,9 +87,9 @@ Seluruh data awal didefinisikan secara terpusat di **`lib/data/seed_data.dart`**
 
 ---
 
-## 5. Pola Pikir & Perancangan Arsitektur
+## Pola Pikir & Perancangan Arsitektur
 
-### 5.1 State Management & Single Source of Truth
+### State Management & Single Source of Truth
 
 Seluruh state global aplikasi disimpan di satu instance **`WardrobeState`** (turunan `ChangeNotifier`) yang dibuat di `_MyWardrobeAppState` (`lib/main.dart`) dan diteruskan ke layar-layar melalui konstruktor.
 
@@ -117,7 +98,7 @@ Seluruh state global aplikasi disimpan di satu instance **`WardrobeState`** (tur
 - **Integritas Referensi:** Saat `deleteItem(id)` dipanggil, `WardrobeState` juga membersihkan ID item tersebut dari `_activeDraftSlots` (`_activeDraftSlots.updateAll((k, v) => v == id ? null : v)`) sehingga tidak pernah terjadi *dangling reference* atau *null crash* di Outfit Planner.
 - **Nilai Turunan Otomatis:** `categoryCount`, `favorites`, `todayFengShui`, dan `fengShuiMatchedItems` dihitung melalui *getter* langsung dari `_items`, menjamin angka statistik di Dashboard selalu konsisten dengan katalog dan favorit.
 
-### 5.2 Logika Daily Feng Shui Outfit Recommendation
+### Logika Daily Feng Shui Outfit Recommendation
 
 Dikelola sepenuhnya oleh **`lib/utils/fengshui_helper.dart`** (`FengShuiHelper`, `FengShuiElement`, `DailyFengShuiRecommendation`):
 
@@ -135,7 +116,7 @@ Dikelola sepenuhnya oleh **`lib/utils/fengshui_helper.dart`** (`FengShuiHelper`,
    - `< 0.40` → **`Color Harmony: Subtle · Add a <Color> piece`**
 4. **Warna yang Diminimalkan (`minimizeColors`):** menampilkan 2 *swatch* warna bernuansa redup sebagai referensi halus pada `FengShuiGuideScreen` tanpa membatasi kebebasan berekspresi pengguna.
 
-### 5.3 Strategi Pencegahan Overflow & Responsivitas (390 × 844 px)
+### Strategi Pencegahan Overflow & Responsivitas (390 × 844 px)
 
 - Seluruh layar formulir dan konten panjang dibungkus `SafeArea` + `SingleChildScrollView` agar aman saat *soft keyboard* Android terbuka (`windowSoftInputMode="adjustResize"`).
 - Teks dinamis di dalam `Row` (judul kartu, badge elemen Feng Shui, nama pakaian, dan label *swatch*) dibungkus `Expanded` atau `Flexible` dengan `maxLines: 1` dan `overflow: TextOverflow.ellipsis`.
@@ -144,7 +125,7 @@ Dikelola sepenuhnya oleh **`lib/utils/fengshui_helper.dart`** (`FengShuiHelper`,
 - Seluruh foto jaringan dibungkus **`EditorialClothingImage`** yang menyediakan `loadingBuilder` dan `errorBuilder` ikon kategori sebagai *fallback* aman saat koneksi luring.
 - Area sentuh tombol ikon (*toggle tema*, *floating back/favorite*, *tab BottomNav*, *clear search*) dijaga minimal `48 × 48 px`.
 
-### 5.4 Diagram Alur Utama Aplikasi
+### Diagram Alur Utama Aplikasi
 
 ```text
 MyWardrobeApp (ListenableBuilder: ThemeMode + WardrobeState)
@@ -176,7 +157,7 @@ MyWardrobeApp (ListenableBuilder: ThemeMode + WardrobeState)
 
 ---
 
-## 6. Desain & Sistem Visual
+## Desain & Sistem Visual
 
 - **Konsep Estetika:** *Modern Minimalist Fashion* — ruang putih lega, sudut membulat lembut, dan palet warna bumi hangat (*editorial warmth*).
 - **Tipografi:** `Poppins` (`google_fonts`) — `SemiBold` (`w600`) untuk judul (`22–26px`), `Medium` (`w500`) untuk subjudul/label/tombol (`11–16px`), dan `Regular` (`w400`) untuk teks isi (`13–14px`).
@@ -202,7 +183,7 @@ MyWardrobeApp (ListenableBuilder: ThemeMode + WardrobeState)
 
 ---
 
-## 7. Struktur Proyek
+## Struktur Proyek
 
 Struktur direktori berikut 100% sesuai dengan isi repositori aktual:
 
@@ -245,14 +226,14 @@ mywardrobe_flutter/
 
 ---
 
-## 8. Menjalankan, Pengujian & Troubleshooting
+## Menjalankan, Pengujian & Troubleshooting
 
-### 8.1 Prasyarat
+### Prasyarat
 - **Flutter SDK** dengan **Dart SDK `^3.7.0`**
 - **Android Studio / VS Code** dengan Android SDK & Emulator (atau perangkat Android dengan *USB Debugging*)
 - Koneksi internet untuk memuat font **Poppins** (`google_fonts`) dan foto **Unsplash** (izin `android.permission.INTERNET` sudah aktif di `android/app/src/main/AndroidManifest.xml`).
 
-### 8.2 Perintah Utama
+### Perintah Utama
 
 ```bash
 git clone https://github.com/deaannd994-art/mywardrobe_flutter.git
@@ -268,7 +249,7 @@ flutter run
 > cd D:\my_wardrobe; flutter pub get; flutter analyze; flutter test
 > ```
 
-### 8.3 Cakupan Pengujian (`test/widget_test.dart`)
+### Cakupan Pengujian (`test/widget_test.dart`)
 
 | Jenis Test | Deskripsi Pengujian | Status |
 | :--- | :--- | :---: |
@@ -278,7 +259,7 @@ flutter run
 | Unit Test | `WardrobeState CRUD and FengShui harmony scoring work accurately` — memvalidasi tambah/cari/hapus item & skor harmoni. | Lulus |
 | Unit Test | `FengShuiHelper returns daily recommendation for every weekday` — memvalidasi 4 *luckyColors*, 2 *minimizeColors*, dan tips untuk 7 hari. | Lulus |
 
-### 8.4 Troubleshooting Umum
+### Troubleshooting Umum
 - **Foto pakaian tidak tampil / offline:** `EditorialClothingImage` otomatis menampilkan *fallback* kotak warna pakaian + ikon kategori (`errorBuilder`), sehingga aplikasi tetap bebas *red error screen*. Pastikan koneksi internet aktif jika ingin menampilkan foto dari Unsplash.
 - **Font Poppins tidak termuat pada *release APK*:** Pastikan baris `<uses-permission android:name="android.permission.INTERNET"/>` ada di `android/app/src/main/AndroidManifest.xml` (sudah dikonfigurasi).
 - **Ingin mengembalikan data pakaian ke kondisi awal:** Tutup penuh aplikasi lalu buka kembali (karena penyimpanan masih *in-memory*, state otomatis ter-reset ke `SeedData`).
@@ -289,21 +270,8 @@ flutter run
 
 ---
 
-## 9. Identitas Pengembang
 
-| Informasi | Detail |
-| :--- | :--- |
-| **Nama** | Dea Ananda |
-| **NIM** | *(Isi NIM Anda)* |
-| **Kelas** | *(Isi Kelas Anda)* |
-| **Program Studi** | Teknik Informatika |
-| **Mata Kuliah** | *(Isi Nama Mata Kuliah)* |
-| **Dosen Pengampu** | *(Isi Nama Dosen Pengampu)* |
-| **Repository GitHub** | [https://github.com/deaannd994-art/mywardrobe_flutter](https://github.com/deaannd994-art/mywardrobe_flutter) |
-
----
-
-## 10. Panduan Commit & Push
+## Panduan Commit & Push
 
 Untuk memperbarui repositori GitHub di branch `main` (perintah aman untuk Windows PowerShell):
 
