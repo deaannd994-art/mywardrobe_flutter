@@ -1,11 +1,14 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_wardrobe/data/seed_data.dart';
 import 'package:my_wardrobe/main.dart';
 import 'package:my_wardrobe/models/clothing_item.dart';
 import 'package:my_wardrobe/screens/add_edit_clothing_screen.dart';
 import 'package:my_wardrobe/screens/clothing_detail_screen.dart';
 import 'package:my_wardrobe/screens/favorites_screen.dart';
+import 'package:my_wardrobe/screens/outfit_planner_screen.dart';
+import 'package:my_wardrobe/screens/wardrobe_screen.dart';
 import 'package:my_wardrobe/state/wardrobe_state.dart';
 import 'package:my_wardrobe/utils/color_detector.dart';
 import 'package:my_wardrobe/utils/fengshui_helper.dart';
@@ -148,10 +151,80 @@ void main() {
 
   test('ColorDetector maps colors accurately and handles empty bytes safely', () async {
     expect(ColorDetector.mapColor(const Color(0xFFA66C52)).colorName, 'Terracotta');
-    expect(ColorDetector.mapColor(const Color(0xFFF3EDE1)).colorName, 'Cream');
-    expect(ColorDetector.mapColor(const Color(0xFF28374D)).colorName, 'Navy');
-    expect(ColorDetector.mapColor(const Color(0xFF1F1D1C)).colorName, 'Black');
-    expect(ColorDetector.mapColor(const Color(0xFF9A9B83)).colorName, 'Sage');
+    expect(ColorDetector.mapColor(const Color(0xFFF7F3EB)).colorName, 'Soft Cream');
+    expect(ColorDetector.mapColor(const Color(0xFF2C3E50)).colorName, 'Navy Blue');
+    expect(ColorDetector.mapColor(const Color(0xFF1F1F1F)).colorName, 'Jet Black');
+    expect(ColorDetector.mapColor(const Color(0xFF9CAF88)).colorName, 'Sage Green');
+    expect(ColorDetector.mapColor(const Color(0xFFD8A7B1)).colorName, 'Dusty Pink');
+    expect(ColorDetector.mapColor(const Color(0xFFB99B7B)).colorName, 'Mocca');
     expect(await ColorDetector.detectFromBytes(Uint8List(0)), isNull);
+  });
+
+  test('SeedData contains 32 items across 6 categories with 12 Hijab colors', () {
+    final clothes = SeedData.initialClothes();
+    final outfits = SeedData.initialOutfits();
+    final state = WardrobeState();
+
+    expect(clothes.length, 32);
+    expect(state.categoryCount, 6);
+    expect(ClothingCategory.values.first, ClothingCategory.hijab);
+    expect(clothes.where((i) => i.category == ClothingCategory.hijab).length, 12);
+    expect(clothes.where((i) => i.category == ClothingCategory.tops).length, 5);
+    expect(clothes.where((i) => i.category == ClothingCategory.bottoms).length, 5);
+    expect(clothes.where((i) => i.category == ClothingCategory.outerwear).length, 4);
+    expect(clothes.where((i) => i.category == ClothingCategory.shoes).length, 3);
+    expect(clothes.where((i) => i.category == ClothingCategory.accessories).length, 3);
+    expect(clothes.where((i) => i.isFavorite).length, 8);
+    expect(outfits.length, 3);
+    expect(state.draftSlots.length, 6);
+    expect(state.draftSlots[ClothingCategory.hijab], 'h1');
+  });
+
+  testWidgets('WardrobeScreen filters Hijab and searches Terracotta, Sage, Pashmina', (tester) async {
+    final state = WardrobeState();
+    await tester.pumpWidget(
+      MaterialApp(home: WardrobeScreen(state: state)),
+    );
+    await tester.pump();
+
+    expect(find.text('Hijab'), findsWidgets);
+
+    // Filter by Hijab chip
+    await tester.tap(find.text('Hijab').first);
+    await tester.pump();
+    expect(find.text('Pashmina Ceruty'), findsOneWidget);
+
+    // Search "Terracotta" inside Hijab filter
+    await tester.enterText(find.byType(TextField), 'Terracotta');
+    await tester.pump();
+    expect(find.text('Hijab Voal Terracotta'), findsOneWidget);
+
+    // Search "Sage" inside Hijab filter
+    await tester.enterText(find.byType(TextField), 'Sage');
+    await tester.pump();
+    expect(find.text('Hijab Segi Empat Sage'), findsOneWidget);
+
+    // Search "Pashmina" inside Hijab filter
+    await tester.enterText(find.byType(TextField), 'Pashmina');
+    await tester.pump();
+    expect(find.text('Pashmina Ceruty'), findsOneWidget);
+  });
+
+  testWidgets('OutfitPlannerScreen renders Hijab slot and /6 slots harmony counter', (tester) async {
+    final state = WardrobeState();
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(home: OutfitPlannerScreen(state: state)),
+    );
+    await tester.pump();
+
+    expect(find.text('Pashmina Ceruty'), findsOneWidget);
+    expect(find.text('5/6 slots'), findsOneWidget);
+    expect(find.text('Select Outerwear'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

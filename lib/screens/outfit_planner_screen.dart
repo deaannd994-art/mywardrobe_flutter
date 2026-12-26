@@ -392,7 +392,7 @@ class _OutfitPlannerScreenState extends State<OutfitPlannerScreen> {
                     ),
                     const SizedBox(height: 14),
 
-                    // 5 Modular Selectable Slots
+                    // Modular Selectable Slots (Hijab + 5 wardrobe categories)
                     ...ClothingCategory.values.map((cat) {
                       final selected = widget.state.findItemById(widget.state.draftSlots[cat]);
                       return Padding(
@@ -528,7 +528,7 @@ class _OutfitPlannerScreenState extends State<OutfitPlannerScreen> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              '${selectedItems.length}/5 slots',
+                              '${selectedItems.length}/${ClothingCategory.values.length} slots',
                               style: textTheme.labelSmall?.copyWith(color: scheme.secondary),
                             ),
                           ],

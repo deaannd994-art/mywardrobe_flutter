@@ -137,7 +137,7 @@ class FengShuiHelper {
             FengShuiColorSwatch(
               label: 'Warm Brown',
               color: Color(0xFFB99B7B),
-              keywords: ['brown', 'taupe', 'camel', 'sand'],
+              keywords: ['brown', 'taupe', 'camel', 'sand', 'mocca', 'tan'],
             ),
             FengShuiColorSwatch(
               label: 'Slate Blue',
@@ -177,7 +177,7 @@ class FengShuiHelper {
             FengShuiColorSwatch(
               label: 'Warm Blush',
               color: Color(0xFFDAB7A2),
-              keywords: ['blush', 'rose', 'peach'],
+              keywords: ['blush', 'rose', 'peach', 'pink'],
             ),
             FengShuiColorSwatch(
               label: 'Soft Cream',
@@ -227,7 +227,7 @@ class FengShuiHelper {
             FengShuiColorSwatch(
               label: 'Warm Taupe',
               color: Color(0xFFB99B7B),
-              keywords: ['taupe', 'sand', 'beige', 'oatmeal', 'brown', 'espresso'],
+              keywords: ['taupe', 'sand', 'beige', 'oatmeal', 'brown', 'espresso', 'mocca', 'tan', 'gold'],
             ),
             FengShuiColorSwatch(
               label: 'Olive',
@@ -272,7 +272,7 @@ class FengShuiHelper {
             FengShuiColorSwatch(
               label: 'Soft Grey',
               color: Color(0xFFB7B2AB),
-              keywords: ['grey', 'gray', 'taupe'],
+              keywords: ['grey', 'gray', 'taupe', 'charcoal'],
             ),
             FengShuiColorSwatch(
               label: 'Espresso',

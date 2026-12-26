@@ -8,9 +8,10 @@
 ![Flutter](https://img.shields.io/badge/Flutter-Material_3-02569B?style=for-the-badge&logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-^3.7.0-0175C2?style=for-the-badge&logo=dart&logoColor=white)
 ![Google Fonts](https://img.shields.io/badge/google__fonts-^6.2.1_(Poppins)-49382F?style=for-the-badge)
+![Image Picker](https://img.shields.io/badge/image__picker-^1.1.2-B99B7B?style=for-the-badge)
 ![Version](https://img.shields.io/badge/Versi-1.0.0+1-A66C52?style=for-the-badge)
 ![Analyze](https://img.shields.io/badge/flutter_analyze-0_issues-2E7D32?style=for-the-badge)
-![Tests](https://img.shields.io/badge/flutter_test-5%2F5_passed-2E7D32?style=for-the-badge)
+![Tests](https://img.shields.io/badge/flutter_test-11%2F11_passed-2E7D32?style=for-the-badge)
 
 </div>
 
@@ -36,10 +37,10 @@
 | **Autentikasi (`Login` & `Register`)** | `login_screen.dart`, `register_screen.dart` | Wordmark `MyWardrobe`, foto editorial rak pakaian bernuansa netral, input email/kata sandi dengan toggle visibilitas (`obscureText`), tombol **Forgot Password?** dengan umpan balik `SnackBar`, toggle tema **Light/Dark** di pojok kanan atas Login, navigasi `Login ↔ Register`, dan alur **Log Out** dari Profile kembali ke Login. |
 | **Dashboard (`Home`)** | `dashboard_screen.dart` | Sapaan waktu dinamis (*Good Morning / Afternoon / Evening*), avatar pengguna (pintasan ke tab Profile), 3 kartu statistik (*Total Clothes*, *Categories*, *Saved Outfits*), tombol aksi cepat (*Add Item* & *Plan Outfit*), **Today's Feng Shui Vibe Card**, serta carousel horizontal *Recently Added* (5 item terbaru). |
 | **Daily Feng Shui Guide (`Today's Energy`)** | `fengshui_guide_screen.dart` | Menampilkan tanggal & elemen hari aktif dengan emblem geometris minimalis, *insight* gaya singkat, **4 swatch warna rekomendasi**, **2 warna yang sebaiknya diminimalkan**, grid *Matched from Your Wardrobe* berlabel **Best Match** (maks. 4 item), serta tombol CTA **Build Outfit with These Colors**. |
-| **Katalog Pakaian (`Wardrobe`)** | `wardrobe_screen.dart` | Grid 2 kolom (`childAspectRatio: 0.84`), kolom pencarian *real-time* (pencarian berdasarkan nama, warna, atau kategori) dengan tombol hapus teks (`×`), chip filter kategori (*All, Tops, Bottoms, Outerwear, Shoes, Accessories*), ikon favorit di pojok kanan atas kartu, tombol pintasan ke *Favorites*, dan Floating Action Button (`+`). |
-| **CRUD Pakaian (`Add/Edit` & `Detail`)** | `add_edit_clothing_screen.dart`, `clothing_detail_screen.dart` | Tambah, lihat detail (*hero image* 44% tinggi layar dengan tombol *floating* Back & Favorite), ubah, dan hapus pakaian dengan **dialog konfirmasi hapus** (`AlertDialog`). Mendukung input nama, pemilihan kategori (`ChoiceChip`), 8 dot palet warna, ukuran (`XS`–`XL`), dan deskripsi multi-baris. |
+| **Katalog Pakaian (`Wardrobe`)** | `wardrobe_screen.dart` | Grid 2 kolom (`childAspectRatio: 0.84`), kolom pencarian *real-time* (pencarian berdasarkan nama, warna, atau kategori) dengan tombol hapus teks (`×`), chip filter kategori (*All, Hijab, Tops, Bottoms, Outerwear, Shoes, Accessories*), ikon favorit di pojok kanan atas kartu, tombol pintasan ke *Favorites*, dan Floating Action Button (`+`). |
+| **CRUD Pakaian (`Add/Edit` & `Detail`)** | `add_edit_clothing_screen.dart`, `clothing_detail_screen.dart` | Tambah, lihat detail (*hero image* 44% tinggi layar dengan tombol *floating* Back & Favorite), ubah, dan hapus pakaian dengan **dialog konfirmasi hapus** (`AlertDialog`). Mendukung unggah foto **Kamera & Galeri** (`image_picker`), deteksi warna dominan otomatis (`ColorDetector`), input nama, pemilihan kategori (`ChoiceChip`, termasuk **Hijab**), **12 dot palet warna**, ukuran (`XS`–`XL`), dan deskripsi multi-baris. |
 | **Favorit (`Favorites`)** | `favorites_screen.dart` | Menampilkan seluruh pakaian dengan `isFavorite == true` dalam grid 2 kolom. Tersinkronisasi langsung melalui `ListenableBuilder` saat favorit dilepas maupun ditambahkan, lengkap dengan tampilan *empty state* jika tidak ada favorit tersimpan. |
-| **Outfit Planner** | `outfit_planner_screen.dart` | Toggle **`Match Today's Feng Shui`** (memprioritaskan urutan item cocok di *slot picker* & menampilkan indikator **Color Harmony**), 5 slot kategori modular (*Tops, Bottoms, Outerwear, Shoes, Accessories*), modal bottom sheet pemilih item, input nama outfit, chip acara (*Campus, Casual, Work, Formal*), validasi minimal 1 slot terisi sebelum menyimpan, dan modal **Saved Outfits** (lengkap dengan aksi hapus). |
+| **Outfit Planner** | `outfit_planner_screen.dart` | Toggle **`Match Today's Feng Shui`** (memprioritaskan urutan item cocok di *slot picker* & menampilkan indikator **Color Harmony**), **6 slot kategori modular** (*Hijab, Tops, Bottoms, Outerwear, Shoes, Accessories*), modal bottom sheet pemilih item, input nama outfit, chip acara (*Campus, Casual, Work, Formal*), validasi minimal 1 slot terisi sebelum menyimpan, dan modal **Saved Outfits** (lengkap dengan aksi hapus). |
 | **Profil & Preferensi (`Profile`)** | `profile_screen.dart` | Avatar & identitas pengguna, dialog **Edit Profile** (memperbarui nama & email secara global), modal **Feng Shui Preferences** (mode *Auto (Daily)* atau pilih elemen tetap: *Wood, Fire, Earth, Metal, Water*), switch **Appearance (Light / Dark Mode)**, info aplikasi (`showAboutDialog`), serta tombol **Log Out**. |
 
 ---
@@ -59,22 +60,20 @@ Seluruh data awal didefinisikan secara terpusat di **`lib/data/seed_data.dart`**
 | `_preferredElement` | `WardrobeState` | `null` *(mengikuti hari kalender)* |
 | `SeedData.sizeOptions` | `SeedData` | `['XS', 'S', 'M', 'L', 'XL']` |
 | `SeedData.occasionOptions` | `SeedData` | `['Campus', 'Casual', 'Work', 'Formal']` |
-| `SeedData.paletteOptions` | `SeedData` | 8 warna: *Ivory Cream* (`#F3EDE1`), *Warm Sand* (`#D9C6AD`), *Oatmeal Beige* (`#CBB396`), *Olive Mist* (`#9A9B83`), *Warm Taupe* (`#B99B7B`), *Terracotta* (`#A66C52`), *Espresso* (`#6F4B37`), *Dark Brown* (`#49382F`) |
+| `SeedData.paletteOptions` | `SeedData` | 12 warna: *Soft Cream* (`#F7F3EB`), *Pure White* (`#FFFFFF`), *Warm Beige* (`#E8DDCD`), *Dusty Pink* (`#D8A7B1`), *Terracotta* (`#A66C52`), *Mocca* (`#B99B7B`), *Sage Green* (`#9CAF88`), *Olive* (`#6B705C`), *Espresso Brown* (`#49382F`), *Charcoal Grey* (`#4A4A4A`), *Navy Blue* (`#2C3E50`), *Jet Black* (`#1F1F1F`) |
 
-### Data Pakaian Awal (`SeedData.initialClothes()` — 8 Item)
+### Data Pakaian Awal (`SeedData.initialClothes()` — 32 Item dalam 6 Kategori)
 
-| ID | Nama Pakaian | Kategori | Warna | Ukuran | Favorit Awal |
-| :---: | :--- | :--- | :--- | :---: | :---: |
-| `c1` | Relaxed Linen Blouse | Tops | Ivory Cream | `M` | Ya |
-| `c2` | Tailored Wide Trousers | Bottoms | Warm Sand | `M` | Ya |
-| `c3` | Belted Minimal Trench | Outerwear | Oatmeal Beige | `L` | Tidak |
-| `c4` | Suede Penny Loafers | Shoes | Espresso | `39` | Ya |
-| `c5` | Woven Leather Tote | Accessories | Terracotta | `OS` | Ya |
-| `c6` | Ribbed Knit Cardigan | Tops | Olive Mist | `S` | Tidak |
-| `c7` | Pleated Midi Skirt | Bottoms | Dark Brown | `S` | Tidak |
-| `c8` | Saddle Leather Belt | Accessories | Warm Taupe | `M` | Tidak |
+| Kategori | Jumlah | Daftar Item & Warna |
+| :--- | :---: | :--- |
+| **Hijab** *(koleksi multi-warna)* | **12** | `h1` Pashmina Ceruty (*Soft Cream*, ⭐), `h2` Pashmina Silk (*Warm Beige*, ⭐), `h3` Hijab Voal Terracotta (*Terracotta*, ⭐), `h4` Pashmina Plisket (*Dusty Pink*), `h5` Hijab Segi Empat Sage (*Sage Green*, ⭐), `h6` Pashmina Kaos Olive (*Olive*), `h7` Hijab Voal Premium Espresso (*Espresso Brown*), `h8` Pashmina Inner Mocca (*Mocca*), `h9` Hijab Segi Empat Charcoal (*Charcoal Grey*), `h10` Pashmina Satin Navy (*Navy Blue*), `h11` Hijab Voal Pure White (*Pure White*), `h12` Pashmina Crinkle Black (*Jet Black*) |
+| **Tops** | **5** | `t1` Linen Oversized Shirt (*Pure White*, ⭐), `t2` Knit Cardigan Cream (*Soft Cream*), `t3` Basic Cotton Tee (*Jet Black*), `t4` Striped Longsleeve (*Navy Blue*), `t5` Satin Blouse Champagne (*Warm Beige*) |
+| **Bottoms** | **5** | `b1` Wide Leg Trousers (*Warm Beige*, ⭐), `b2` Straight Cut Jeans (*Navy Blue*), `b3` Pleated Skirt Terracotta (*Terracotta*), `b4` Linen Culottes Olive (*Olive*), `b5` Tailored Ankle Pants (*Charcoal Grey*) |
+| **Outerwear** | **4** | `ow1` Minimalist Blazer (*Mocca*), `ow2` Belted Trench Coat (*Warm Taupe*), `ow3` Relaxed Denim Jacket (*Blue*), `ow4` Structured Knit Vest (*Oatmeal Beige*) |
+| **Shoes** | **3** | `s1` Leather Loafers Espresso (*Espresso Brown*, ⭐), `s2` Minimalist Sneakers (*Pure White*), `s3` Strappy Sandals Beige (*Warm Beige*) |
+| **Accessories** | **3** | `a1` Structured Tote Bag (*Terracotta*, ⭐), `a2` Minimalist Gold Watch (*Warm Beige*), `a3` Silk Scarf Belt Black (*Jet Black*) |
 
-*Ringkasan awal di Dashboard:* **8** *Total Clothes*, **5** *Categories*, **4** *Favorites*, dan **3** *Saved Outfits* (`o1`: *Campus Minimalist Look*, `o2`: *Warm Workday Edit*, `o3`: *Sunday Coffee Layers*). Draft awal di *Outfit Planner* terisi `4/5` slot (`c1`, `c2`, `c4`, `c5`; slot *Outerwear* kosong).
+*Ringkasan awal di Dashboard:* **32** *Total Clothes*, **6** *Categories*, **8** *Favorites* (bertanda ⭐), dan **3** *Saved Outfits* (`o1`: *Campus Minimalist Hijab*, `o2`: *Sage & Cream Workday*, `o3`: *Terracotta Weekend Layers*). Draft awal di *Outfit Planner* terisi `5/6` slot (`h1`, `t1`, `b1`, `s1`, `a1`; slot *Outerwear* kosong).
 
 ### Kebijakan Data, Empty State & Reset Data
 - **Persistensi Saat Ini:** State bersifat **in-memory** di objek `WardrobeState`. Tidak ada dependensi `shared_preferences`, `sqflite`, atau API autentikasi eksternal pada `pubspec.yaml` versi ini.
@@ -145,7 +144,7 @@ MyWardrobeApp (ListenableBuilder: ThemeMode + WardrobeState)
                            │   └─► Clothing Grid Card ───────────► ClothingDetailScreen
                            │                                       ├─► Edit Item ──► AddEditClothingScreen
                            │                                       └─► Delete ─────► AlertDialog Konfirmasi
-                           ├─► Tab 2: OutfitPlannerScreen (5 Modular Slots + Feng Shui Toggle)
+                           ├─► Tab 2: OutfitPlannerScreen (6 Modular Slots + Feng Shui Toggle)
                            │   ├─► Tap Slot ─────────────────────► Modal Bottom Sheet (Slot Picker)
                            │   └─► Saved Outfits ────────────────► Modal Bottom Sheet (Daftar & Hapus)
                            └─► Tab 3: ProfileScreen
@@ -189,21 +188,25 @@ Struktur direktori berikut 100% sesuai dengan isi repositori aktual:
 
 ```text
 mywardrobe_flutter/
-├── android/                          # Konfigurasi native Android (izin INTERNET di AndroidManifest.xml)
+├── android/                          # Konfigurasi native Android (izin INTERNET, CAMERA, & media)
 ├── lib/
 │   ├── main.dart                     # Entry point, MyWardrobeApp, ThemeMode global, & SystemChrome
 │   ├── data/
-│   │   └── seed_data.dart            # SeedData: 8 item pakaian, 3 outfit, warna, ukuran, & acara
+│   │   └── seed_data.dart            # SeedData: 32 item pakaian (12 Hijab), 3 outfit, 12 warna, ukuran, & acara
 │   ├── models/
-│   │   ├── clothing_item.dart        # Enum ClothingCategory & model ClothingItem (copyWith)
-│   │   └── outfit.dart               # Model Outfit (5 slot kategori + filledSlotCount)
+│   │   ├── clothing_item.dart        # Enum ClothingCategory (6 kategori) & model ClothingItem (copyWith)
+│   │   └── outfit.dart               # Model Outfit (6 slot kategori + filledSlotCount)
 │   ├── state/
 │   │   └── wardrobe_state.dart       # WardrobeState (ChangeNotifier): CRUD, favorit, outfit, tema
 │   ├── theme/
 │   │   └── app_theme.dart            # AppColors, WardrobeThemeExt, AppTheme, editorialCardDecoration
 │   ├── utils/
+│   │   ├── color_detector.dart       # ColorDetector: ekstraksi warna dominan otomatis dari foto (dart:ui)
 │   │   └── fengshui_helper.dart      # FengShuiElement, DailyFengShuiRecommendation, FengShuiHelper
 │   ├── widgets/
+│   │   ├── clothing_image_view.dart  # Widget lintas platform (File/Memory/Network + fallback ikon)
+│   │   ├── local_image_io.dart       # Implementasi Image.file untuk Android/iOS
+│   │   ├── local_image_stub.dart     # Fallback Web-safe tanpa dart:io
 │   │   └── wardrobe_widgets.dart     # EditorialClothingImage, ClothingGridCard, ThemeToggleIconButton
 │   └── screens/
 │       ├── login_screen.dart         # LoginScreen + toggle Light/Dark kanan atas
@@ -211,16 +214,16 @@ mywardrobe_flutter/
 │       ├── main_shell.dart           # MainShell (BottomNav 4 tab · 72px · IndexedStack)
 │       ├── dashboard_screen.dart     # DashboardScreen + Today's Feng Shui Vibe Card
 │       ├── wardrobe_screen.dart      # WardrobeScreen (search, clear, filter chip, grid, FAB)
-│       ├── add_edit_clothing_screen.dart # Form tambah/edit item pakaian
+│       ├── add_edit_clothing_screen.dart # Form tambah/edit + picker Kamera/Galeri + auto-detect warna
 │       ├── clothing_detail_screen.dart   # Detail pakaian (ListenableBuilder + konfirmasi hapus)
-│       ├── outfit_planner_screen.dart    # Kanvas 5 slot outfit + Feng Shui toggle + Saved Outfits
+│       ├── outfit_planner_screen.dart    # Kanvas 6 slot outfit + Feng Shui toggle + Saved Outfits
 │       ├── favorites_screen.dart     # Grid favorit reaktif + empty state
 │       ├── profile_screen.dart       # Profil, _EditProfileDialog, preferensi Feng Shui, Appearance
 │       └── fengshui_guide_screen.dart    # Panduan energi harian & kartu Best Match
 ├── test/
-│   └── widget_test.dart              # 5 automated unit & widget tests
+│   └── widget_test.dart              # 11 automated unit & widget tests
 ├── analysis_options.yaml             # Konfigurasi flutter_lints (package:flutter_lints/flutter.yaml)
-├── pubspec.yaml                      # Konfigurasi dependensi (sdk ^3.7.0, google_fonts ^6.2.1)
+├── pubspec.yaml                      # Konfigurasi dependensi (sdk ^3.7.0, google_fonts, image_picker)
 └── README.md                         # Dokumentasi proyek
 ```
 
@@ -258,6 +261,12 @@ flutter run
 | Widget Test | `FavoritesScreen updates live when item is unfavorited` — memastikan jumlah *saved items* langsung berkurang saat unfavorite. | Lulus |
 | Unit Test | `WardrobeState CRUD and FengShui harmony scoring work accurately` — memvalidasi tambah/cari/hapus item & skor harmoni. | Lulus |
 | Unit Test | `FengShuiHelper returns daily recommendation for every weekday` — memvalidasi 4 *luckyColors*, 2 *minimizeColors*, dan tips untuk 7 hari. | Lulus |
+| Widget Test | `AddEditClothingScreen opens Camera & Gallery bottom sheet` — memastikan bottom sheet pemilih kamera & galeri tampil benar. | Lulus |
+| Widget Test | `ClothingImageView renders fallback icon when no image source exists` — memastikan ikon *fallback* tampil aman tanpa gambar. | Lulus |
+| Unit Test | `ColorDetector maps colors accurately and handles empty bytes safely` — memvalidasi pemetaan warna termasuk palet Hijab (*Soft Cream*, *Dusty Pink*, *Sage Green*, *Mocca*). | Lulus |
+| Unit Test | `SeedData contains 32 items across 6 categories with 12 Hijab colors` — memastikan 32 item awal, 6 kategori, 12 Hijab, 8 favorit, 3 outfit, dan 6 slot draft. | Lulus |
+| Widget Test | `WardrobeScreen filters Hijab and searches Terracotta, Sage, Pashmina` — memvalidasi filter chip `Hijab` dan pencarian warna/nama. | Lulus |
+| Widget Test | `OutfitPlannerScreen renders Hijab slot and /6 slots harmony counter` — memvalidasi slot `Hijab`, indikator `5/6 slots`, dan bebas *overflow* di viewport `390×844`. | Lulus |
 
 ### Troubleshooting Umum
 - **Foto pakaian tidak tampil / offline:** `EditorialClothingImage` otomatis menampilkan *fallback* kotak warna pakaian + ikon kategori (`errorBuilder`), sehingga aplikasi tetap bebas *red error screen*. Pastikan koneksi internet aktif jika ingin menampilkan foto dari Unsplash.

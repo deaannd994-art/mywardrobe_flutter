@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 enum ClothingCategory {
+  hijab('Hijab'),
   tops('Tops'),
   bottoms('Bottoms'),
   outerwear('Outerwear'),
@@ -13,6 +14,8 @@ enum ClothingCategory {
 
   IconData get fallbackIcon {
     switch (this) {
+      case ClothingCategory.hijab:
+        return Icons.style_outlined;
       case ClothingCategory.tops:
         return Icons.checkroom_outlined;
       case ClothingCategory.bottoms:

@@ -18,11 +18,12 @@ class WardrobeState extends ChangeNotifier {
   final List<Outfit> _outfits = SeedData.initialOutfits();
   bool _matchFengShuiInPlanner = true;
   final Map<ClothingCategory, String?> _activeDraftSlots = {
-    ClothingCategory.tops: 'c1',
-    ClothingCategory.bottoms: 'c2',
+    ClothingCategory.hijab: 'h1',
+    ClothingCategory.tops: 't1',
+    ClothingCategory.bottoms: 'b1',
     ClothingCategory.outerwear: null,
-    ClothingCategory.shoes: 'c4',
-    ClothingCategory.accessories: 'c5',
+    ClothingCategory.shoes: 's1',
+    ClothingCategory.accessories: 'a1',
   };
 
   ThemeMode get themeMode => _themeMode;
